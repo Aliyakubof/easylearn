@@ -12,9 +12,7 @@ const MAX_BODY_BYTES = 12 * 1024 * 1024; // 12 MB (up to 4 compressed images)
 const ALLOWED_MODELS = new Set([
     'gemini-3.1-flash-lite',
     'gemini-3.5-flash-lite',
-    'gemini-4-hydrogen',
-    'gemini-2.5-flash-lite',
-    'gemini-2.5-flash'
+    'gemini-4-hydrogen'
 ]);
 
 function isOriginAllowed(origin, requestUrl, env) {
@@ -171,6 +169,16 @@ export default {
                 input: incoming.input,
                 store: false
             };
+
+            if (incoming.response_format && typeof incoming.response_format === 'object') {
+                forwardPayload.response_format = incoming.response_format;
+            }
+            if (typeof incoming.response_mime_type === 'string' && incoming.response_mime_type.trim()) {
+                forwardPayload.response_mime_type = incoming.response_mime_type.trim();
+            }
+            if (typeof incoming.system_instruction === 'string' && incoming.system_instruction.trim()) {
+                forwardPayload.system_instruction = incoming.system_instruction.trim();
+            }
 
             if (incoming.generation_config && typeof incoming.generation_config === 'object') {
                 const gc = {};

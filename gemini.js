@@ -49,11 +49,30 @@
         }
 
         parseJsonSafely(rawText) {
-            const cleaned = String(rawText || '')
-                .replace(/^```(?:json)?\s*/i, '')
-                .replace(/\s*```$/i, '')
-                .trim();
-            return JSON.parse(cleaned);
+            const str = String(rawText || '').trim();
+            if (!str) throw new Error("AI bo'sh javob qaytardi.");
+            try { return JSON.parse(str); } catch (_) { }
+
+            const fenced = str.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+            if (fenced && fenced[1]) {
+                try { return JSON.parse(fenced[1].trim()); } catch (_) { }
+            }
+
+            const start = str.search(/[\{\[]/);
+            if (start !== -1) {
+                const openChar = str[start];
+                const closeChar = openChar === '{' ? '}' : ']';
+                const end = str.lastIndexOf(closeChar);
+                if (end > start) {
+                    try { return JSON.parse(str.slice(start, end + 1)); } catch (_) { }
+                }
+                const sub = str.slice(start);
+                const lastObjEnd = sub.lastIndexOf('}');
+                if (lastObjEnd > 0 && /"words"\s*:\s*\[/.test(sub)) {
+                    try { return JSON.parse(sub.slice(0, lastObjEnd + 1) + ']}'); } catch (_) { }
+                }
+            }
+            throw new Error("AI javobini o'qib bo'lmadi. Iltimos, qayta urinib ko'ring.");
         }
 
         getProxyEndpoint() {
