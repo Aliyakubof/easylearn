@@ -7,6 +7,7 @@
     const DEFAULT_API_KEY = '';
     const DEFAULT_TEXT_MODEL = 'gemini-3.1-flash-lite';
     const INTERACTIONS_V1 = 'https://generativelanguage.googleapis.com/v1/interactions';
+    const WORKER_PROXY_URL = 'https://easylearn.yokubov.workers.dev/api/gemini';
 
     // =========================================================================
     // Gemini API Service (Interactions API v1)
@@ -55,19 +56,28 @@
             return JSON.parse(cleaned);
         }
 
-        async callInteractions(payload, signal) {
-            const apiKey = this.getApiKey();
-            if (!apiKey) {
-                const err = new Error("Gemini API kaliti kiritilmagan. Sozlamalardan API kalitini kiriting.");
-                err.code = 'AUTH_ERROR';
-                throw err;
+        getProxyEndpoint() {
+            const loc = global.location;
+            if (loc && (loc.protocol === 'https:' || loc.protocol === 'http:')) {
+                if (loc.hostname === 'localhost' || loc.hostname === '127.0.0.1') {
+                    return WORKER_PROXY_URL;
+                }
+                return '/api/gemini';
             }
-            const res = await fetch(INTERACTIONS_V1, {
+            return WORKER_PROXY_URL;
+        }
+
+        async callInteractions(payload, signal) {
+            const customApiKey = this.getApiKey();
+            const useDirect = Boolean(customApiKey);
+            const endpoint = useDirect ? INTERACTIONS_V1 : this.getProxyEndpoint();
+            const headers = { 'Content-Type': 'application/json' };
+            if (useDirect) {
+                headers['x-goog-api-key'] = customApiKey;
+            }
+            const res = await fetch(endpoint, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-goog-api-key': apiKey
-                },
+                headers,
                 body: JSON.stringify(payload),
                 signal
             });
@@ -75,9 +85,16 @@
             if (!res.ok) {
                 const errObj = Array.isArray(data) ? (data[0] && data[0].error) : (data && data.error);
                 const rawMsg = (errObj && errObj.message) || '';
+                if (res.status === 503 && !useDirect) {
+                    throw new Error(rawMsg || "Serverda GEMINI_API_KEY sozlanmagan.");
+                }
                 if (res.status === 401 || (res.status === 403 && /api key/i.test(rawMsg))) {
-                    const err = new Error("Gemini API kaliti yaroqsiz yoki bekor qilingan (401). Sozlamalardan yangi API kalit kiriting.");
-                    err.code = 'AUTH_ERROR';
+                    const err = new Error(
+                        useDirect
+                            ? "Shaxsiy Gemini API kaliti yaroqsiz (401). Uni bo'sh qoldiring yoki yangi kalit kiriting."
+                            : "Serverdagi GEMINI_API_KEY yaroqsiz (401). Cloudflare sozlamalarida yangi kalit kiriting."
+                    );
+                    if (useDirect) err.code = 'AUTH_ERROR';
                     throw err;
                 }
                 throw new Error(rawMsg || `Gemini xatosi (${res.status})`);

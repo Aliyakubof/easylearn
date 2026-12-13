@@ -168,7 +168,8 @@
                 autoSpeakFlashcards: false,
                 speechRate: 1,
                 geminiModel: window.EasyLearnAI.DEFAULT_TEXT_MODEL,
-                geminiApiKey: window.EasyLearnAI.DEFAULT_API_KEY,
+                geminiApiKey: '',
+                proxyMigrated: true,
                 dailyGoal: 20,
                 dailyDate: this.getLocalDateStr(),
                 dailyDone: [],
@@ -193,7 +194,11 @@
                         merged.dailyDone = [];
                     }
                     if (![10, 20, 30, 50, 100].includes(Number(merged.dailyGoal))) merged.dailyGoal = 20;
-                    if (!merged.geminiApiKey) merged.geminiApiKey = window.EasyLearnAI.DEFAULT_API_KEY;
+                    if (!parsed || !parsed.proxyMigrated) {
+                        merged.geminiApiKey = '';
+                        merged.proxyMigrated = true;
+                        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged)); } catch (_) { }
+                    }
                     if (!merged.geminiModel || /gemini-(1\.5|2\.0|2\.5)/i.test(merged.geminiModel)) {
                         merged.geminiModel = window.EasyLearnAI.DEFAULT_TEXT_MODEL;
                     }
