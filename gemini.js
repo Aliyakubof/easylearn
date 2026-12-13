@@ -331,36 +331,159 @@
     }
 
     // =========================================================================
-    // Apple Harmonic Web Audio SFX + Fast Natural Browser Speech Engine
+    // Apple Harmonic Web Audio SFX + Natural Browser Speech Engine
     // =========================================================================
     class SoundEngine {
         constructor(_geminiService, getSettings) {
             this.getSettings = getSettings;
             this.audioCtx = null;
             this.activeBtn = null;
+            this.speechTimer = null;
+            this.speechSeq = 0;
+            this.voices = [];
             this.preferredVoice = null;
+            this.voiceListeners = new Set();
             this.initBrowserVoices();
         }
 
+        scoreVoice(v) {
+            if (!v || !v.lang) return -999;
+            const lang = String(v.lang).replace('_', '-');
+            if (!/^en(-|$)/i.test(lang)) return -999;
+
+            const name = String(v.name || '');
+            let score = 0;
+
+            // Natural / Neural / Premium / Enhanced voices sound closest to human speech
+            if (/online\s*\(natural\)|\bnatural\b|\bneural\b/i.test(name)) score += 110;
+            else if (/\bpremium\b/i.test(name)) score += 100;
+            else if (/\benhanced\b/i.test(name)) score += 90;
+
+            if (/multilingual/i.test(name)) score += 14;
+
+            // Clear, warm English voices across Edge, Safari/iOS, macOS, Android
+            if (/\b(Ava|Emma|Andrew|Brian|Aria|Jenny|Sonia|Ryan|Libby|Guy|Zoe|Nicky|Noelle|Evan)(?:Multilingual|\b)/i.test(name)) {
+                score += 28;
+            } else if (/\b(Samantha|Daniel|Serena|Karen|Moira|Tessa|Arthur|Martha|Oliver)\b/i.test(name)) {
+                score += 20;
+            }
+
+            // Google voices in Chrome / Android — UK voices are typically calmer & clearer than default US
+            if (/google/i.test(name)) {
+                if (/uk english female/i.test(name)) score += 62;
+                else if (/uk english male/i.test(name)) score += 58;
+                else if (/us english/i.test(name)) score += 48;
+                else score += 44;
+            }
+
+            if (/\bnetwork\b/i.test(name)) score += 15;
+            if (!v.localService) score += 12;
+
+            // Demote older robotic desktop voices and novelty voices
+            if (/microsoft\s+(david|zira|mark|george|hazel|susan|richard|linda|james|catherine|heera|ravi|sean)\b/i.test(name)) {
+                score -= 25;
+            }
+            if (/\b(espeak|festival|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|trinoids|whisper|wobble|zarvox|superstar|fred|junior|kathy|ralph)\b/i.test(name)) {
+                score -= 120;
+            }
+
+            // Accent tie-breaker
+            if (/^en-US$/i.test(lang)) score += 6;
+            else if (/^en-GB$/i.test(lang)) score += 5;
+            else if (/^en-(AU|CA|IE)$/i.test(lang)) score += 3;
+
+            return score;
+        }
+
+        getVoiceId(v) {
+            if (!v) return '';
+            return v.voiceURI || v.name || '';
+        }
+
+        formatVoiceLabel(v) {
+            if (!v) return '';
+            const lang = String(v.lang || '').replace('_', '-');
+            const regionMatch = lang.match(/^en-([A-Za-z]{2})/i);
+            const region = regionMatch ? regionMatch[1].toUpperCase() : 'EN';
+            let cleanName = String(v.name || '')
+                .replace(/\s*-\s*English\s*\([^)]*\)/i, '')
+                .replace(/\s*\(English[^)]*\)/i, '')
+                .replace(/^Microsoft\s+/i, '')
+                .replace(/([a-z])Multilingual\b/, '$1 Multilingual')
+                .replace(/\s+Online\s*\(Natural\)/i, ' (Natural)')
+                .trim();
+            if (!cleanName) cleanName = v.name || 'English Voice';
+            return `${cleanName} · ${region}`;
+        }
+
+        refreshVoices() {
+            try {
+                if (!('speechSynthesis' in window)) return [];
+                const all = window.speechSynthesis.getVoices() || [];
+                const enAll = all.filter(v => v && /^en([-_]|$)/i.test(v.lang || ''));
+                const ranked = enAll
+                    .map(v => ({ voice: v, score: this.scoreVoice(v) }))
+                    .filter(item => item.score > -100)
+                    .sort((a, b) => b.score - a.score || a.voice.name.localeCompare(b.voice.name));
+
+                const list = ranked.length ? ranked.map(x => x.voice) : enAll;
+                this.voices = list;
+                this.preferredVoice = list[0] || null;
+                return list;
+            } catch (err) {
+                return [];
+            }
+        }
+
         initBrowserVoices() {
-            const pick = () => {
-                try {
-                    if (!('speechSynthesis' in window)) return;
-                    const voices = window.speechSynthesis.getVoices() || [];
-                    this.preferredVoice =
-                        voices.find(v => /en[-_]US/i.test(v.lang) && /Google|Natural|Samantha|Aria|Jenny/i.test(v.name)) ||
-                        voices.find(v => /en[-_]GB/i.test(v.lang) && /Google|Natural|Daniel|Serena/i.test(v.name)) ||
-                        voices.find(v => /en[-_]US/i.test(v.lang)) ||
-                        voices.find(v => /^en/i.test(v.lang)) ||
-                        null;
-                } catch (err) { }
+            const onUpdate = () => {
+                this.refreshVoices();
+                this.voiceListeners.forEach(fn => {
+                    try { fn(this.voices); } catch (_) { }
+                });
             };
-            pick();
+            onUpdate();
             try {
                 if ('speechSynthesis' in window) {
-                    window.speechSynthesis.onvoiceschanged = pick;
+                    if (typeof window.speechSynthesis.addEventListener === 'function') {
+                        window.speechSynthesis.addEventListener('voiceschanged', onUpdate);
+                    } else {
+                        window.speechSynthesis.onvoiceschanged = onUpdate;
+                    }
                 }
             } catch (err) { }
+        }
+
+        onVoicesUpdated(fn) {
+            if (typeof fn === 'function') this.voiceListeners.add(fn);
+        }
+
+        getAvailableVoices() {
+            if (!this.voices.length) this.refreshVoices();
+            return this.voices.slice();
+        }
+
+        resolveVoice() {
+            if (!this.voices.length) this.refreshVoices();
+            const cfg = this.getSettings ? this.getSettings() : {};
+            const savedId = String(cfg.voiceName || '').trim();
+            if (savedId && this.voices.length) {
+                const exact = this.voices.find(v => this.getVoiceId(v) === savedId || v.name === savedId);
+                if (exact) return exact;
+            }
+            return this.preferredVoice || this.voices[0] || null;
+        }
+
+        getActiveVoiceInfo() {
+            const v = this.resolveVoice();
+            if (!v) return null;
+            return {
+                id: this.getVoiceId(v),
+                name: v.name,
+                lang: v.lang,
+                label: this.formatVoiceLabel(v),
+                isNatural: /online\s*\(natural\)|\bnatural\b|\bneural\b|\bpremium\b|\benhanced\b/i.test(v.name || '')
+            };
         }
 
         getAudioCtx() {
@@ -428,6 +551,11 @@
         }
 
         stopSpeech() {
+            this.speechSeq++;
+            if (this.speechTimer) {
+                clearTimeout(this.speechTimer);
+                this.speechTimer = null;
+            }
             try {
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             } catch (e) { }
@@ -442,31 +570,80 @@
             if (!text || !('speechSynthesis' in window)) return;
 
             this.stopSpeech();
+            const seq = ++this.speechSeq;
             const cfg = this.getSettings ? this.getSettings() : {};
-            const rate = cfg.speechRate === 0.7 ? 0.72 : 1.0;
+            const rateNum = Number(cfg.speechRate);
+            const rate = rateNum === 0.7 ? 0.7 : rateNum === 1 ? 1.0 : 0.9;
 
-            try {
-                const u = new SpeechSynthesisUtterance(text);
-                u.lang = 'en-US';
-                u.rate = rate;
-                u.pitch = 1;
-                if (this.preferredVoice) u.voice = this.preferredVoice;
+            let initialVoice = this.resolveVoice();
+            if (typeof navigator !== 'undefined' && navigator.onLine === false && initialVoice && !initialVoice.localService) {
+                const offlineLocal = this.voices.find(v => v.localService);
+                if (offlineLocal) initialVoice = offlineLocal;
+            }
 
-                if (btnEl) {
-                    this.activeBtn = btnEl;
-                    btnEl.classList.add('is-speaking');
+            const playUtterance = (chosenVoice, allowLocalFallback) => {
+                if (seq !== this.speechSeq) return;
+                try {
+                    const synth = window.speechSynthesis;
+                    if (synth.paused) synth.resume();
+
+                    const u = new SpeechSynthesisUtterance(text);
+                    u.lang = (chosenVoice && chosenVoice.lang) ? chosenVoice.lang : 'en-US';
+                    u.rate = rate;
+                    u.pitch = 1;
+                    if (chosenVoice) u.voice = chosenVoice;
+
                     const clear = () => {
-                        btnEl.classList.remove('is-speaking');
+                        if (seq !== this.speechSeq) return;
+                        if (this.speechTimer) {
+                            clearTimeout(this.speechTimer);
+                            this.speechTimer = null;
+                        }
+                        if (btnEl) btnEl.classList.remove('is-speaking');
                         if (this.activeBtn === btnEl) this.activeBtn = null;
                     };
+
+                    if (btnEl) {
+                        this.activeBtn = btnEl;
+                        btnEl.classList.add('is-speaking');
+                    }
+
                     u.onend = clear;
-                    u.onerror = clear;
-                    setTimeout(clear, Math.max(2800, text.length * 115));
+                    u.onerror = (ev) => {
+                        if (seq !== this.speechSeq) return;
+                        const errType = ev && ev.error;
+                        if (
+                            allowLocalFallback &&
+                            errType !== 'canceled' &&
+                            errType !== 'interrupted' &&
+                            chosenVoice &&
+                            !chosenVoice.localService
+                        ) {
+                            const localVoice = this.voices.find(v => v.localService);
+                            if (localVoice) {
+                                playUtterance(localVoice, false);
+                                return;
+                            }
+                        }
+                        clear();
+                    };
+
+                    if (this.speechTimer) {
+                        clearTimeout(this.speechTimer);
+                        this.speechTimer = null;
+                    }
+                    const estMs = Math.max(3000, Math.round((text.length * 120) / rate));
+                    this.speechTimer = setTimeout(clear, estMs);
+                    synth.speak(u);
+                } catch (err) {
+                    if (seq === this.speechSeq && btnEl) {
+                        btnEl.classList.remove('is-speaking');
+                        if (this.activeBtn === btnEl) this.activeBtn = null;
+                    }
                 }
-                window.speechSynthesis.speak(u);
-            } catch (err) {
-                if (btnEl) btnEl.classList.remove('is-speaking');
-            }
+            };
+
+            playUtterance(initialVoice, true);
         }
     }
 

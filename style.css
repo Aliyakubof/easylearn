@@ -860,7 +860,8 @@ button {
     transform: translateY(-1px);
 }
 
-.btn-soft.active-tint {
+.btn-soft.active-tint,
+.btn-soft.is-speaking {
     background: var(--primary-soft);
     border-color: var(--primary-border);
     color: var(--primary);
@@ -2542,8 +2543,16 @@ button {
 }
 
 .input-action-row .apple-input,
+.input-action-row .select-ctrl,
 .date-row .apple-input {
     flex: 1;
+    min-width: 0;
+}
+
+.voice-status-note {
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 /* AI Review Modal */

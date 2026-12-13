@@ -96,7 +96,7 @@
             </nav>
 
             <div class="header-actions">
-                <button type="button" class="icon-pill" id="rateBtn" title="Talaffuz tezligi (1x / 0.7x)">1x</button>
+                <button type="button" class="icon-pill" id="rateBtn" title="Talaffuz tezligi (0.7x / 0.9x / 1x)">0.9x</button>
                 <button type="button" class="icon-pill icon-only" id="muteBtn" title="Ovoz effektlari"
                     aria-label="Ovoz effektlari"></button>
                 <button type="button" class="icon-pill" id="goalBtn" title="Kunlik maqsad va sozlamalar">
@@ -562,6 +562,32 @@
                         <button type="button" class="chip" data-goal="30">30 so'z</button>
                         <button type="button" class="chip" data-goal="50">50 so'z</button>
                         <button type="button" class="chip" data-goal="100">100 so'z</button>
+                    </div>
+                </div>
+
+                <div class="settings-block">
+                    <h4>Talaffuz va ovoz</h4>
+                    <div class="form-group compact">
+                        <label for="settingVoice">Inglizcha ovoz</label>
+                        <div class="input-action-row">
+                            <select id="settingVoice" class="select-ctrl full" aria-label="Inglizcha talaffuz ovozi">
+                                <option value="">Avtomatik (Eng tabiiy)</option>
+                            </select>
+                            <button type="button" class="btn btn-soft btn-sm" id="btnTestVoice"
+                                title="Tanlangan ovozni tinglab ko'rish">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span>Sinash</span>
+                            </button>
+                        </div>
+                        <p class="muted-note voice-status-note" id="voiceStatusNote"></p>
+                    </div>
+                    <div class="form-group compact">
+                        <label>O'qish tezligi</label>
+                        <div class="filter-pills" id="speedChoices">
+                            <button type="button" class="chip" data-rate="0.7">0.7x Sekin</button>
+                            <button type="button" class="chip" data-rate="0.9">0.9x Tabiiy</button>
+                            <button type="button" class="chip" data-rate="1">1x Tez</button>
+                        </div>
                     </div>
                 </div>
 

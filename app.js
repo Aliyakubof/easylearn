@@ -166,7 +166,9 @@
             return {
                 soundEnabled: true,
                 autoSpeakFlashcards: false,
-                speechRate: 1,
+                speechRate: 0.9,
+                voiceName: '',
+                voicePrefsV2: true,
                 geminiModel: window.EasyLearnAI.DEFAULT_TEXT_MODEL,
                 geminiApiKey: '',
                 proxyMigrated: true,
@@ -186,8 +188,19 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     const merged = Object.assign(def, parsed || {});
-                    // Normalize legacy speechRate values (0.92 -> 1, 0.68 -> 0.7)
-                    merged.speechRate = merged.speechRate && merged.speechRate < 0.85 ? 0.7 : 1;
+                    let shouldPersist = false;
+                    // One-time upgrade to new 0.9x natural default speed + voice selector
+                    if (!parsed || !parsed.voicePrefsV2) {
+                        const oldRate = Number(merged.speechRate);
+                        merged.speechRate = (oldRate && oldRate < 0.85) ? 0.7 : 0.9;
+                        merged.voiceName = typeof merged.voiceName === 'string' ? merged.voiceName : '';
+                        merged.voicePrefsV2 = true;
+                        shouldPersist = true;
+                    } else {
+                        const rate = Number(merged.speechRate);
+                        merged.speechRate = rate <= 0.78 ? 0.7 : rate < 0.95 ? 0.9 : 1;
+                        if (typeof merged.voiceName !== 'string') merged.voiceName = '';
+                    }
                     if (!Array.isArray(merged.dailyDone)) merged.dailyDone = [];
                     if (merged.dailyDate !== this.getLocalDateStr()) {
                         merged.dailyDate = this.getLocalDateStr();
@@ -197,6 +210,9 @@
                     if (!parsed || !parsed.proxyMigrated) {
                         merged.geminiApiKey = '';
                         merged.proxyMigrated = true;
+                        shouldPersist = true;
+                    }
+                    if (shouldPersist) {
                         try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged)); } catch (_) { }
                     }
                     if (!merged.geminiModel || /gemini-(1\.5|2\.0|2\.5)/i.test(merged.geminiModel)) {
@@ -533,11 +549,9 @@
 
             // Header audio/voice controls
             this.rateBtn.addEventListener('click', () => {
-                this.settings.speechRate = this.settings.speechRate === 1 ? 0.7 : 1;
-                this.saveSettings();
-                this.applyHeaderControls();
+                const next = this.settings.speechRate === 0.9 ? 0.7 : this.settings.speechRate === 0.7 ? 1 : 0.9;
+                this.setSpeechRate(next, true);
                 this.audio.sfx('tap');
-                this.showToast(this.settings.speechRate === 0.7 ? 'Talaffuz tezligi: 0.7x (sekin)' : 'Talaffuz tezligi: 1x (oddiy)');
             });
 
             this.muteBtn.addEventListener('click', () => {
@@ -1014,6 +1028,28 @@
                 this.audio.sfx('tap');
                 this.showToast(`Kunlik maqsad: ${this.settings.dailyGoal} so'z`);
             });
+            document.getElementById('settingVoice').addEventListener('change', (e) => {
+                this.settings.voiceName = e.target.value || '';
+                this.saveSettings();
+                this.updateVoiceStatusNote();
+                const active = this.audio.getActiveVoiceInfo();
+                this.showToast(active ? `Ovoz tanlandi: ${active.label}` : 'Avtomatik ovoz tanlandi');
+                this.audio.speak('Every morning brings a new opportunity to learn.', document.getElementById('btnTestVoice'));
+            });
+            document.getElementById('btnTestVoice').addEventListener('click', (e) => {
+                this.audio.speak('Every morning brings a new opportunity to learn.', e.currentTarget);
+            });
+            document.getElementById('speedChoices').addEventListener('click', (e) => {
+                const chip = e.target.closest('.chip');
+                if (!chip) return;
+                this.setSpeechRate(Number(chip.dataset.rate), true);
+                this.audio.sfx('tap');
+            });
+            this.audio.onVoicesUpdated(() => {
+                if (this.goalModal && !this.goalModal.classList.contains('hidden')) {
+                    this.populateVoiceSettings();
+                }
+            });
             document.getElementById('settingGeminiModel').addEventListener('change', (e) => {
                 this.settings.geminiModel = e.target.value;
                 this.saveSettings();
@@ -1080,8 +1116,23 @@
             document.addEventListener('keydown', (e) => this.handleKeydown(e));
         }
 
+        setSpeechRate(nextRate, announce = true) {
+            const r = Number(nextRate);
+            this.settings.speechRate = r <= 0.78 ? 0.7 : r < 0.95 ? 0.9 : 1;
+            this.saveSettings();
+            this.applyHeaderControls();
+            document.querySelectorAll('#speedChoices .chip').forEach(c => {
+                c.classList.toggle('active', Number(c.dataset.rate) === this.settings.speechRate);
+            });
+            if (announce) {
+                const labels = { 0.7: '0.7x (sekin)', 0.9: '0.9x (tabiiy)', 1: '1x (tez)' };
+                this.showToast(`Talaffuz tezligi: ${labels[this.settings.speechRate]}`);
+            }
+        }
+
         applyHeaderControls() {
             this.rateBtn.textContent = this.settings.speechRate + 'x';
+            this.rateBtn.title = `Talaffuz tezligi: ${this.settings.speechRate}x (0.7x / 0.9x / 1x)`;
             this.rateBtn.classList.toggle('active-tint', this.settings.speechRate === 0.7);
 
             this.muteBtn.innerHTML = this.settings.soundEnabled ? SVG.volOn : SVG.volOff;
@@ -2648,6 +2699,44 @@
                     : `Bugungi maqsadgacha yana ${goal - done} ta so'z qoldi.`;
         }
 
+        populateVoiceSettings() {
+            const sel = document.getElementById('settingVoice');
+            if (!sel) return;
+            const voices = this.audio.getAvailableVoices();
+            const topLabel = voices[0] ? ` (${this.audio.formatVoiceLabel(voices[0])})` : '';
+            const opts = [`<option value="">Avtomatik — Eng tabiiy${this.esc(topLabel)}</option>`];
+            const seen = new Set();
+            voices.forEach(v => {
+                const id = this.audio.getVoiceId(v);
+                if (!id || seen.has(id)) return;
+                seen.add(id);
+                opts.push(`<option value="${this.esc(id)}">${this.esc(this.audio.formatVoiceLabel(v))}</option>`);
+            });
+            sel.innerHTML = opts.join('');
+            const saved = this.settings.voiceName || '';
+            sel.value = (saved && seen.has(saved)) ? saved : '';
+
+            document.querySelectorAll('#speedChoices .chip').forEach(c => {
+                c.classList.toggle('active', Number(c.dataset.rate) === this.settings.speechRate);
+            });
+            this.updateVoiceStatusNote();
+        }
+
+        updateVoiceStatusNote() {
+            const note = document.getElementById('voiceStatusNote');
+            if (!note) return;
+            const active = this.audio.getActiveVoiceInfo();
+            if (!active) {
+                note.textContent = "Qurilmada inglizcha brauzer ovozi yuklanmoqda yoki topilmadi.";
+                return;
+            }
+            const count = this.audio.getAvailableVoices().length;
+            const extra = !active.isNatural && count > 1
+                ? " · Ro'yxatdan boshqa ovozlarni ham sinab ko'ring."
+                : '';
+            note.textContent = `Faol ovoz: ${active.label}${extra}`;
+        }
+
         openGoalModal() {
             document.getElementById('goalSummaryText').textContent =
                 `Bugun ${this.settings.dailyDone.length} ta so'z mashq qilindi. Kunlik maqsad: ${this.settings.dailyGoal} ta.`;
@@ -2656,6 +2745,7 @@
             document.querySelectorAll('#goalChoices .chip').forEach(c => {
                 c.classList.toggle('active', Number(c.dataset.goal) === this.settings.dailyGoal);
             });
+            this.populateVoiceSettings();
             document.getElementById('settingGeminiModel').value = this.settings.geminiModel || window.EasyLearnAI.DEFAULT_TEXT_MODEL;
             document.getElementById('settingApiKey').value = this.settings.geminiApiKey || '';
             document.getElementById('resetConfirmRow').classList.add('hidden');
