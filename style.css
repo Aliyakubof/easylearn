@@ -530,7 +530,7 @@ button {
     display: flex;
     align-items: center;
     gap: 15px;
-    flex: 1 1 360px;
+    flex: 1 1 250px;
     min-width: 0;
 }
 
@@ -547,7 +547,7 @@ button {
 }
 
 .upload-copy h2 {
-    margin: 0 0 3px;
+    margin: 0;
     font-size: 18px;
     font-weight: 700;
     letter-spacing: -0.024em;
@@ -920,6 +920,19 @@ button {
     padding: 0 14px;
     border-radius: var(--radius-pill);
     font-size: 13px;
+}
+
+.btn-bulk-home {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-border);
+    color: var(--primary);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.btn-bulk-home:hover {
+    background: rgba(10, 132, 255, 0.15);
+    border-color: rgba(10, 132, 255, 0.34);
+    transform: translateY(-1px);
 }
 
 .btn-camera-mobile,
@@ -2988,7 +3001,7 @@ button {
     }
 
     .upload-left-group {
-        align-items: flex-start;
+        align-items: center;
         gap: 12px;
         flex-basis: 100%;
     }
@@ -3032,6 +3045,16 @@ button {
     .btn-gallery-pick:hover {
         background: var(--primary-soft);
         box-shadow: var(--shadow-xs);
+        transform: none;
+    }
+
+    .btn-bulk-home {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 44px;
+    }
+
+    .btn-bulk-home:hover {
         transform: none;
     }
 

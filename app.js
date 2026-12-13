@@ -440,6 +440,7 @@
             this.aiCameraInput = document.getElementById('aiCameraInput');
             this.btnPickImage = document.getElementById('btnPickImage');
             this.btnCameraCapture = document.getElementById('btnCameraCapture');
+            this.btnHomeBulkImport = document.getElementById('btnHomeBulkImport');
             this.uploadLoadingOverlay = document.getElementById('uploadLoadingOverlay');
             this.uploadPreviewStrip = document.getElementById('uploadPreviewStrip');
             this.uploadLoadingTitle = document.getElementById('uploadLoadingTitle');
@@ -553,6 +554,12 @@
                 e.stopPropagation();
                 this.aiCameraInput.click();
             });
+            if (this.btnHomeBulkImport) {
+                this.btnHomeBulkImport.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.openBulkModal();
+                });
+            }
             this.uploadDropArea.addEventListener('click', () => this.aiImageInput.click());
 
             this.aiImageInput.addEventListener('change', (e) => {
