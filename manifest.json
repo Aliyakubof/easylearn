@@ -5,8 +5,8 @@
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f9ff",
-  "theme_color": "#2563eb",
+  "background_color": "#f4f8fc",
+  "theme_color": "#f4f8fc",
   "icons": [
     {
       "src": "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/svgs/solid/brain.svg",

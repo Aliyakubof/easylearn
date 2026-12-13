@@ -4,590 +4,416 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>EasyLearn — Minimalist Lug'at</title>
-    <meta name="description" content="So'zlarni oson va tez yodlash uchun minimalist ilova.">
-    <meta name="theme-color" content="#2563eb">
+    <title>EasyLearn — Interaktiv Lug'at, Kartochkalar va AI Mashqlar</title>
+    <meta name="description"
+        content="So'z va misol gaplarni rasm orqali AI yordamida qo'shing, Apple uslubidagi kartochkalar va interaktiv mashqlar bilan oson yodlang.">
+    <meta name="theme-color" content="#f4f8fc">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="EasyLearn">
     <link rel="manifest" href="manifest.json">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <!-- Minimalist Header -->
-    <header class="app-header">
-        <div class="header-container">
-            <div class="brand-logo" id="brandLogoBtn" title="Bosh sahifa">
-                <div class="logo-icon">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                </div>
-                <div class="logo-text">
-                    <h1>Easy<span>Learn</span></h1>
-                </div>
-            </div>
+    <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
 
-            <!-- Single Clean Summary Pill -->
-            <div class="header-summary-pill">
-                <span><strong id="headerTotalWords">0</strong> so'z</span>
-                <span class="pill-sep">·</span>
-                <span><strong id="headerMasteredWords" class="text-success">0</strong> yodlandi</span>
-                <span class="pill-sep">·</span>
-                <span><i class="fa-solid fa-fire text-warning"></i> <strong id="headerStreak">1</strong> kun</span>
-            </div>
+    <!-- Frosted Apple Topbar -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <nav class="nav-tabs" role="tablist" aria-label="Bo'limlar">
+                <button type="button" class="nav-tab active" data-view="vocabulary" role="tab" aria-selected="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                    <span>Lug'at</span>
+                </button>
+                <button type="button" class="nav-tab" data-view="flashcards" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect width="18" height="14" x="3" y="5" rx="2" />
+                        <path d="M7 15h10" />
+                    </svg>
+                    <span>Kartochkalar</span>
+                </button>
+                <button type="button" class="nav-tab" data-view="quiz" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                        <path d="M12 17h.01" />
+                    </svg>
+                    <span>Test</span>
+                </button>
+                <button type="button" class="nav-tab" data-view="fill" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M12 20h9" />
+                        <path
+                            d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />
+                    </svg>
+                    <span>Gap to'ldirish</span>
+                </button>
+                <button type="button" class="nav-tab" data-view="writing" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect width="20" height="16" x="2" y="4" rx="2" />
+                        <path d="M6 8h.01" />
+                        <path d="M10 8h.01" />
+                        <path d="M14 8h.01" />
+                        <path d="M18 8h.01" />
+                        <path d="M8 16h8" />
+                    </svg>
+                    <span>Yozish</span>
+                </button>
+                <button type="button" class="nav-tab" data-view="matching" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect width="8" height="8" x="3" y="3" rx="2" />
+                        <rect width="8" height="8" x="13" y="3" rx="2" />
+                        <rect width="8" height="8" x="3" y="13" rx="2" />
+                        <rect width="8" height="8" x="13" y="13" rx="2" />
+                    </svg>
+                    <span>Moslashtirish</span>
+                </button>
+                <button type="button" class="nav-tab" data-view="stats" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M3 3v18h18" />
+                        <path d="m19 9-5 5-4-4-3 3" />
+                    </svg>
+                    <span>Statistika</span>
+                </button>
+            </nav>
 
             <div class="header-actions">
-                <button class="btn-icon" id="btnToggleSoundEffects" title="O'yin tovushlari">
-                    <i class="fa-solid fa-volume-high"></i>
-                </button>
-                <button class="btn-icon" id="btnOpenTutorial" title="Qo'llanma">
-                    <i class="fa-regular fa-circle-question"></i>
-                </button>
-                <button class="btn-icon" id="btnExportImportModal" title="Zaxira nusxa">
-                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
-                </button>
-                <button class="btn btn-primary btn-sm" id="btnOpenAddModal">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Qo'shish</span>
+                <button type="button" class="icon-pill" id="rateBtn" title="Talaffuz tezligi (1x / 0.7x)">1x</button>
+                <button type="button" class="icon-pill icon-only" id="muteBtn" title="Ovoz effektlari"
+                    aria-label="Ovoz effektlari"></button>
+                <button type="button" class="icon-pill" id="goalBtn" title="Kunlik maqsad va sozlamalar">
+                    <svg class="goal-ring" viewBox="0 0 24 24">
+                        <circle class="goal-ring-bg" cx="12" cy="12" r="9"></circle>
+                        <circle class="goal-ring-fill" id="goalRingFill" cx="12" cy="12" r="9" stroke-dasharray="56.55"
+                            stroke-dashoffset="56.55"></circle>
+                    </svg>
+                    <span id="goalText">0/20</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Crisp 1-Word Navigation Tabs -->
-    <nav class="nav-tabs-wrapper">
-        <div class="nav-tabs-container">
-            <button class="nav-tab active" data-view="vocabulary">
-                <i class="fa-solid fa-list-ul"></i>
-                <span>Lug'at</span>
-                <span class="tab-badge" id="vocabCountBadge">0</span>
-            </button>
-            <button class="nav-tab" data-view="flashcards">
-                <i class="fa-solid fa-clone"></i>
-                <span>Fleshkarta</span>
-            </button>
-            <button class="nav-tab" data-view="quiz">
-                <i class="fa-solid fa-circle-question"></i>
-                <span>Test</span>
-            </button>
-            <button class="nav-tab" data-view="writing">
-                <i class="fa-solid fa-keyboard"></i>
-                <span>Yozish</span>
-            </button>
-            <button class="nav-tab" data-view="matching">
-                <i class="fa-solid fa-puzzle-piece"></i>
-                <span>Juftlik</span>
-            </button>
-            <button class="nav-tab" data-view="synonymquiz">
-                <i class="fa-solid fa-equals"></i>
-                <span>Sinonim</span>
-            </button>
-            <button class="nav-tab" data-view="stats">
-                <i class="fa-solid fa-chart-pie"></i>
-                <span>Statistika</span>
-            </button>
-        </div>
-    </nav>
+    <main class="main">
+        <!-- ================= VIEW 1: VOCABULARY (HOME) ================= -->
+        <section id="vocabularyView" class="view-section active">
+            <!-- Prominent, Ultra-Clean AI Image Upload Studio -->
+            <div class="studio-card upload-studio-card upload-studio-wide" id="imageDropzone" tabindex="0" role="region"
+                aria-label="Rasmdan so'z va gap ajratish">
+                <input type="file" id="aiImageInput" accept="image/*" multiple class="sr-only">
+                <input type="file" id="aiCameraInput" accept="image/*" capture="environment" class="sr-only">
 
-    <main class="main-container">
-        <!-- ================= VIEW 1: VOCABULARY ================= -->
-        <section class="view-section active" id="vocabularyView">
-            <!-- Ultra-Clean 1-Line Quick Add -->
-            <div class="quick-add-card" id="quickAddCard">
-                <div class="quick-add-header" id="quickAddToggleHeader">
-                    <div class="quick-add-title"><i class="fa-solid fa-bolt text-warning"></i> Tezkor qo'shish</div>
-                </div>
-                <form id="quickAddForm" class="quick-add-form">
-                    <div class="quick-input-group">
-                        <span class="input-lang-badge en">EN</span>
-                        <input type="text" id="quickWordInput" placeholder="Inglizcha so'z..." autocomplete="off"
-                            required>
-                    </div>
-                    <div class="quick-input-group">
-                        <span class="input-lang-badge uz">UZ</span>
-                        <input type="text" id="quickTranslationInput" placeholder="O'zbekcha tarjima..."
-                            autocomplete="off" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-sm quick-add-btn" id="btnQuickAdd">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Qo'shish</span>
-                    </button>
-                </form>
-            </div>
+                <div class="upload-drop-area upload-drop-horizontal" id="uploadDropArea">
+                    <div class="upload-left-group">
+                        <div class="upload-icon-orb" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                <rect width="18" height="18" x="3" y="3" rx="4" />
+                                <circle cx="9" cy="9" r="2" />
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                            </svg>
+                        </div>
+                        <div class="upload-copy">
+                            <h2>Rasmdan so'z va gap qo'shish</h2>
 
-            <!-- Minimalist Search & Filter Bar -->
-            <div class="toolbar-card">
-                <div class="search-box">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" placeholder="Qidirish...">
-                    <button class="clear-search" id="clearSearchBtn" title="Tozalash">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                        </div>
+                    </div>
+                    <div class="upload-actions">
+                        <button type="button" class="btn btn-primary btn-camera-mobile" id="btnCameraCapture">
+                            <i class="fa-solid fa-camera"></i>
+                            <span>Rasmga olish</span>
+                        </button>
+                        <button type="button" class="btn btn-primary btn-gallery-pick" id="btnPickImage">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span class="desktop-label">Rasm yuklash</span>
+                            <span class="mobile-label">Galereyadan</span>
+                        </button>
+                        <span class="paste-hint-pill" title="Skrinshotni nusxalab Ctrl+V bosing">
+                            <kbd>Ctrl+V</kbd> joylash
+                        </span>
+                    </div>
                 </div>
 
-                <div class="filter-controls">
-                    <button class="btn btn-secondary btn-sm" id="btnOpenPacksToolbar" title="Tayyor to'plamlar">
-                        <i class="fa-solid fa-wand-magic-sparkles text-warning"></i>
-                        <span>To'plamlar</span>
-                    </button>
-                    <button class="btn btn-secondary btn-sm" id="btnOpenBulkModal" title="Ommaviy kiritish">
-                        <i class="fa-solid fa-file-import text-primary"></i>
-                        <span>Ommaviy</span>
-                    </button>
-
-                    <div class="select-wrapper">
-                        <select id="dateFilter">
-                            <option value="all">Barcha kunlar</option>
-                            <option value="today">Bugun</option>
-                            <option value="yesterday">Kecha</option>
-                        </select>
-                        <input type="date" id="customDateFilterInput" class="custom-date-picker hidden">
+                <!-- Analyzing Progress Overlay -->
+                <div class="upload-loading-overlay hidden" id="uploadLoadingOverlay">
+                    <div class="upload-preview-strip" id="uploadPreviewStrip"></div>
+                    <div class="upload-loading-text">
+                        <div class="apple-spinner"></div>
+                        <div>
+                            <strong id="uploadLoadingTitle">Rasm tahlil qilinmoqda...</strong>
+                            <span id="uploadLoadingSub">So'zlar, sinonimlar va misol gaplar tayyorlanmoqda</span>
+                        </div>
                     </div>
-
-                    <div class="select-wrapper">
-                        <select id="levelFilter">
-                            <option value="all">Barcha daraja</option>
-                            <option value="new">Yangi</option>
-                            <option value="learning">O'rganilmoqda</option>
-                            <option value="mastered">Yodlandi</option>
-                        </select>
-                    </div>
-
-                    <div class="select-wrapper">
-                        <select id="sortOrder">
-                            <option value="newest">Yangi</option>
-                            <option value="oldest">Eski</option>
-                            <option value="alpha-asc">A-Z</option>
-                            <option value="alpha-desc">Z-A</option>
-                        </select>
-                    </div>
+                    <button type="button" class="btn btn-soft btn-sm" id="btnCancelImageAI">Bekor qilish</button>
                 </div>
             </div>
 
-            <!-- Words Grid -->
-            <div class="words-grid" id="wordsGrid"></div>
+            <!-- Search & Filter Toolbar -->
+            <div class="toolbar">
+                <div class="toolbar-row">
+                    <div class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                        <input type="text" id="searchInput" class="search-input"
+                            placeholder="So'z, tarjima, sinonim yoki misol gap qidiring..." />
+                        <button type="button" class="search-clear" id="clearSearchBtn" aria-label="Qidiruvni tozalash">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 6 6 18" />
+                                <path d="m6 6 12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <select id="dateFilter" class="select-ctrl" aria-label="Kunni tanlash"></select>
+                    <input type="date" id="customDateFilterInput" class="select-ctrl hidden" aria-label="Maxsus sana">
+                    <select id="sortOrder" class="select-ctrl" aria-label="Saralash">
+                        <option value="newest">Eng yangi</option>
+                        <option value="oldest">Eng eski</option>
+                        <option value="alpha-asc">A → Z</option>
+                        <option value="alpha-desc">Z → A</option>
+                    </select>
+                    <button type="button" id="copyListBtn" class="btn btn-soft"
+                        title="Ko'rsatilgan ro'yxatni nusxalash">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect width="14" height="14" x="8" y="8" rx="2" />
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                        </svg>
+                        <span>Nusxalash</span>
+                    </button>
+                    <label class="chip chip-check toolbar-toggle-chip">
+                        <input type="checkbox" id="toggleUzSent" checked />
+                        <span>Gap tarjimasi</span>
+                    </label>
+                    <button type="button" class="chip chip-ai hidden" id="btnBatchFillExamples"
+                        title="Misol gapi yo'q so'zlarga AI bilan gap yaratish">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span id="batchFillLabel">Bo'sh gaplarni to'ldirish</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Word Cards Grid -->
+            <div id="wordsGrid" class="words-container"></div>
+            <div id="loadMoreWrap" class="load-more-wrap"></div>
 
             <!-- Empty State -->
-            <div class="empty-state hidden" id="emptyVocabState">
-                <div class="empty-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+            <div class="empty-box hidden" id="emptyVocabState">
+                <div class="empty-orb"><i class="fa-solid fa-book-open"></i></div>
                 <h3>So'zlar topilmadi</h3>
-                <p>Yangi so'z qo'shing yoki tayyor to'plamlardan yuklang.</p>
-                <div class="empty-buttons">
-                    <button class="btn btn-primary" id="emptyAddBtn"><i class="fa-solid fa-plus"></i> So'z
-                        qo'shish</button>
-                    <button class="btn btn-secondary" id="emptyPacksBtn"><i
-                            class="fa-solid fa-wand-magic-sparkles text-warning"></i> To'plamlar</button>
-                    <button class="btn btn-secondary" id="emptyBulkBtn"><i class="fa-solid fa-file-import"></i>
-                        Ommaviy</button>
+                <p>Yuqoridan rasm yuklang, tezkor qo'shing yoki tayyor to'plamlardan tanlang.</p>
+                <div class="empty-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="emptyUploadBtn"><i
+                            class="fa-solid fa-image"></i> Rasm yuklash</button>
+                    <button type="button" class="btn btn-soft btn-sm" id="emptyPacksBtn"><i
+                            class="fa-solid fa-layer-group"></i> Tayyor to'plamlar</button>
+                    <button type="button" class="btn btn-soft btn-sm" id="clearFiltersBtn">Filtrlarni tozalash</button>
                 </div>
             </div>
         </section>
 
         <!-- ================= VIEW 2: FLASHCARDS ================= -->
-        <section class="view-section" id="flashcardsView">
-            <div class="study-header">
-                <div class="study-info">
-                    <h2><i class="fa-solid fa-clone text-primary"></i> Fleshkartalar</h2>
-                </div>
-                <div class="study-settings">
-                    <div class="study-day-picker-box">
-                        <i class="fa-regular fa-calendar-check text-primary"></i>
-                        <select id="flashcardDaySelect" class="study-day-select"></select>
+        <section id="flashcardsView" class="view-section">
+            <div class="stage-wrap">
+                <div class="control-bar">
+                    <div class="control-group">
+                        <select id="flashcardDaySelect" class="select-ctrl select-sm"
+                            aria-label="Kartochka kuni"></select>
                     </div>
-                    <button class="btn-icon btn-speed-pill" id="btnToggleSpeechRate"
-                        title="Talaffuz tezligi (1x / 0.7x)">1x</button>
-                    <button class="btn-icon" id="btnAutoSpeakFlashcards" title="Avtomatik talaffuz">
-                        <i class="fa-solid fa-headphones"></i>
-                    </button>
-                    <button class="btn-icon" id="btnShuffleFlashcards" title="Aralashtirish">
-                        <i class="fa-solid fa-shuffle"></i>
-                    </button>
-                    <button class="btn-icon" id="btnToggleCardSide" title="Tomonini almashtirish">
-                        <i class="fa-solid fa-arrows-rotate"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="study-progress-container">
-                <div class="progress-bar-bg" id="flashcardProgressFill"></div>
-                <div class="progress-text"><span id="currentCardIndex">1</span> / <span id="totalCardsCount">0</span>
-                </div>
-            </div>
-
-            <div class="flashcard-scene">
-                <div class="flashcard-3d" id="flashcardElement" tabindex="0" role="button">
-                    <div class="card-face card-front">
-                        <div class="card-top-row">
-                            <button class="btn-sound-card" id="btnFrontAudio" title="Talaffuz [S]">
-                                <i class="fa-solid fa-volume-high"></i>
-                            </button>
+                    <div class="control-group">
+                        <div class="seg-group" id="fcDirGroup">
+                            <button type="button" class="seg-btn active" data-dir="en-uz">EN → UZ</button>
+                            <button type="button" class="seg-btn" data-dir="uz-en">UZ → EN</button>
                         </div>
-                        <div class="card-center-content">
-                            <span class="card-lang-hint" id="cardFrontLangLabel">INGLIZCHA</span>
-                            <h2 class="card-main-word" id="cardFrontWord">Word</h2>
-                            <p class="card-phonetic" id="cardFrontPhonetic"></p>
-                            <div class="card-synonyms-row" id="cardFrontSynonyms" style="display:none;"></div>
-                            <p class="card-example" id="cardFrontExample"></p>
-                        </div>
-                        <div class="card-bottom-hint"><i class="fa-solid fa-rotate"></i> Aylantirish</div>
-                    </div>
-
-                    <div class="card-face card-back">
-                        <div class="card-top-row">
-                            <span class="badge level-badge" id="cardBackLevel">O'rganilmoqda</span>
-                        </div>
-                        <div class="card-center-content">
-                            <span class="card-lang-hint" id="cardBackLangLabel">TARJIMA</span>
-                            <h2 class="card-main-word" id="cardBackTranslation">Tarjimasi</h2>
-                            <p class="card-example-trans" id="cardBackExampleTrans"></p>
-                        </div>
-                        <div class="card-bottom-hint"><i class="fa-solid fa-rotate"></i> Aylantirish</div>
+                        <button type="button" class="btn btn-soft btn-sm" id="btnAutoSpeakFlashcards"
+                            title="Kartochka ochilganda avtomatik talaffuz">
+                            <i class="fa-solid fa-headphones"></i>
+                        </button>
+                        <button type="button" id="fcShuffleBtn" class="btn btn-soft btn-sm">Aralashtirish</button>
                     </div>
                 </div>
-            </div>
-
-            <div class="flashcard-rating-container">
-                <div class="rating-buttons-grid">
-                    <button type="button" class="btn-card-rate rate-again" id="btnRateAgain">
-                        <span class="rate-badge">1</span> Qayta
-                    </button>
-                    <button type="button" class="btn-card-rate rate-good" id="btnRateGood">
-                        <span class="rate-badge">2</span> Yaxshi
-                    </button>
-                    <button type="button" class="btn-card-rate rate-easy" id="btnRateEasy">
-                        <span class="rate-badge">3</span> Yodlandi
-                    </button>
-                </div>
-            </div>
-
-            <div class="flashcard-nav-row">
-                <button class="btn btn-secondary btn-sm" id="btnPrevCard"><i class="fa-solid fa-arrow-left"></i>
-                    Oldingisi</button>
-                <button class="btn btn-outline btn-sm" id="btnFlipCardAction"><i class="fa-solid fa-rotate"></i>
-                    Aylantirish <kbd class="kbd-badge">Space</kbd></button>
-                <button class="btn btn-secondary btn-sm" id="btnNextCard">Keyingisi <i
-                        class="fa-solid fa-arrow-right"></i></button>
+                <div id="fcBody"></div>
             </div>
         </section>
 
         <!-- ================= VIEW 3: QUIZ ================= -->
-        <section class="view-section" id="quizView">
-            <div class="study-header">
-                <div class="study-info">
-                    <h2><i class="fa-solid fa-circle-question text-primary"></i> Test</h2>
-                </div>
-                <div class="study-settings">
-                    <div class="study-day-picker-box">
-                        <i class="fa-regular fa-calendar-check text-primary"></i>
-                        <select id="quizDaySelect" class="study-day-select"></select>
+        <section id="quizView" class="view-section">
+            <div class="stage-wrap">
+                <div class="control-bar">
+                    <div class="seg-group" id="quizModeGroup">
+                        <button type="button" class="seg-btn active" data-mode="en-uz">EN → UZ</button>
+                        <button type="button" class="seg-btn" data-mode="uz-en">UZ → EN</button>
+                        <button type="button" class="seg-btn" data-mode="syn">Sinonim</button>
+                        <button type="button" class="seg-btn" data-mode="mix">Aralash</button>
                     </div>
-                    <button class="btn btn-secondary btn-sm" id="btnToggleQuizDirection">
-                        <i class="fa-solid fa-arrow-right-arrow-left text-primary"></i>
-                        <span id="quizDirectionLabel">EN → UZ</span>
-                    </button>
-                    <button class="btn btn-secondary btn-sm" id="btnRestartQuiz">
-                        <i class="fa-solid fa-arrow-rotate-right"></i> Qaytadan
-                    </button>
-                </div>
-            </div>
-
-            <div class="quiz-container" id="quizContainer">
-                <div class="quiz-status-bar">
-                    <div class="quiz-counter"><span id="quizQuestionIndex">1</span> / <span
-                            id="quizTotalQuestions">10</span></div>
-                    <div class="quiz-score-pill"><i class="fa-solid fa-star text-warning"></i> <span
-                            id="quizCurrentScore">0</span></div>
-                    <div class="quiz-streak-pill"><i class="fa-solid fa-bolt text-warning"></i> <span
-                            id="quizCurrentStreak">0</span></div>
-                </div>
-
-                <div class="quiz-card">
-                    <div class="quiz-question-type" id="quizQuestionType">INGLIZCHA SO'Z:</div>
-                    <div class="quiz-prompt-row">
-                        <h2 class="quiz-prompt-word" id="quizPromptWord">Opportunity</h2>
-                        <button class="btn-sound-card" id="btnQuizAudio"><i
-                                class="fa-solid fa-volume-high"></i></button>
-                    </div>
-                    <p class="quiz-hint-text" id="quizPromptHint"></p>
-                    <div class="quiz-options-grid" id="quizOptionsGrid"></div>
-                    <div class="quiz-feedback-banner hidden" id="quizFeedbackBanner">
-                        <div class="feedback-icon" id="feedbackIcon"></div>
-                        <div class="feedback-text" id="feedbackText"></div>
+                    <div class="control-group">
+                        <select id="quizDaySelect" class="select-ctrl select-sm" aria-label="Test kuni"></select>
+                        <select id="quizCount" class="select-ctrl select-sm" aria-label="Savollar soni">
+                            <option value="10" selected>10 savol</option>
+                            <option value="20">20 savol</option>
+                            <option value="30">30 savol</option>
+                        </select>
+                        <button type="button" id="quizRestartBtn" class="btn btn-primary btn-sm">Yangilash</button>
                     </div>
                 </div>
-
-                <div class="quiz-next-row">
-                    <button class="btn btn-primary btn-lg hidden" id="btnNextQuizQuestion">
-                        Keyingi savol <kbd class="kbd-badge">Enter ↵</kbd>
-                    </button>
-                </div>
-            </div>
-
-            <div class="quiz-results-card hidden" id="quizResultsCard">
-                <div class="results-header">
-                    <div class="trophy-icon" id="quizTrophyIcon"><i class="fa-solid fa-trophy text-warning"></i></div>
-                    <h2 id="quizResultTitle">Ajoyib natija!</h2>
-                    <p id="quizResultSubtitle"></p>
-                </div>
-                <div class="results-stats-grid">
-                    <div class="res-stat-box">
-                        <div class="res-stat-value text-success" id="quizCorrectCount">0</div>
-                        <div class="res-stat-label">To'g'ri</div>
-                    </div>
-                    <div class="res-stat-box">
-                        <div class="res-stat-value text-danger" id="quizWrongCount">0</div>
-                        <div class="res-stat-label">Xato</div>
-                    </div>
-                    <div class="res-stat-box">
-                        <div class="res-stat-value text-primary" id="quizAccuracyPercent">0%</div>
-                        <div class="res-stat-label">Aniqlik</div>
-                    </div>
-                </div>
-                <div class="results-actions">
-                    <button class="btn btn-primary" id="btnQuizPlayAgain"><i class="fa-solid fa-arrow-rotate-right"></i>
-                        Yana</button>
-                    <button class="btn btn-secondary" id="btnQuizGoToVocab">Lug'atga qaytish</button>
-                </div>
+                <div id="quizBody"></div>
             </div>
         </section>
 
-        <!-- ================= VIEW 4: WRITING ================= -->
-        <section class="view-section" id="writingView">
-            <div class="study-header">
-                <div class="study-info">
-                    <h2><i class="fa-solid fa-keyboard text-info"></i> Yozish Mashqi</h2>
-                </div>
-                <div class="study-settings">
-                    <div class="study-day-picker-box">
-                        <i class="fa-regular fa-calendar-check text-primary"></i>
-                        <select id="writingDaySelect" class="study-day-select"></select>
+        <!-- ================= VIEW 4: FILL IN THE BLANK (NEW) ================= -->
+        <section id="fillView" class="view-section">
+            <div class="stage-wrap">
+                <div class="control-bar">
+                    <div class="seg-group" id="fillModeGroup">
+                        <button type="button" class="seg-btn active" data-mode="choice">Tanlash (Oson)</button>
+                        <button type="button" class="seg-btn" data-mode="type">Yozish</button>
+                    </div>
+                    <div class="control-group">
+                        <select id="fillDaySelect" class="select-ctrl select-sm" aria-label="Mashq kuni"></select>
+                        <select id="fillCount" class="select-ctrl select-sm" aria-label="Gaplar soni">
+                            <option value="10" selected>10 gap</option>
+                            <option value="20">20 gap</option>
+                            <option value="30">30 gap</option>
+                        </select>
+                        <button type="button" id="fillRestartBtn" class="btn btn-primary btn-sm">Yangilash</button>
                     </div>
                 </div>
-            </div>
-
-            <div class="writing-container">
-                <div class="writing-progress-bar">
-                    <div class="writing-progress-fill" id="writingProgressFill" style="width: 0%;"></div>
-                </div>
-                <div class="writing-card">
-                    <div class="writing-prompt-header"><span class="writing-counter" id="writingCounterText">1 /
-                            10</span></div>
-                    <div class="writing-target-translation">
-                        <span class="target-label">Tarjimasi:</span>
-                        <h2 class="target-text" id="writingTargetTranslation">Muvaffaqiyat</h2>
-                        <p class="target-example" id="writingTargetExample"></p>
-                    </div>
-                    <div class="writing-hint-display" id="writingHintDisplay"></div>
-                    <form class="writing-form" id="writingForm">
-                        <div class="input-with-action">
-                            <input type="text" id="writingInput" autocomplete="off" autocorrect="off"
-                                autocapitalize="off" spellcheck="false" placeholder="Inglizcha so'zni yozing...">
-                            <button type="submit" class="btn btn-primary" id="btnSubmitWriting"><i
-                                    class="fa-solid fa-check"></i> Tekshirish</button>
-                        </div>
-                    </form>
-                    <div class="writing-actions-row">
-                        <button type="button" class="btn btn-outline btn-sm" id="btnWritingHint"><i
-                                class="fa-solid fa-lightbulb text-warning"></i> Maslahat</button>
-                        <button type="button" class="btn btn-outline btn-sm" id="btnWritingAudio"><i
-                                class="fa-solid fa-volume-high text-primary"></i> Ovoz</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btnWritingSkip">O'tkazish <i
-                                class="fa-solid fa-forward"></i></button>
-                    </div>
-                    <div class="writing-feedback hidden" id="writingFeedback"></div>
-                </div>
+                <div id="fillBody"></div>
             </div>
         </section>
 
-        <!-- ================= VIEW 5: MATCHING ================= -->
-        <section class="view-section" id="matchingView">
-            <div class="study-header">
-                <div class="study-info">
-                    <h2><i class="fa-solid fa-puzzle-piece text-warning"></i> Juftlik O'yini</h2>
-                </div>
-                <div class="study-settings">
-                    <div class="study-day-picker-box">
-                        <i class="fa-regular fa-calendar-check text-primary"></i>
-                        <select id="matchingDaySelect" class="study-day-select"></select>
+        <!-- ================= VIEW 5: WRITING PRACTICE ================= -->
+        <section id="writingView" class="view-section">
+            <div class="stage-wrap">
+                <div class="control-bar">
+                    <div class="control-group">
+                        <select id="writingDaySelect" class="select-ctrl select-sm" aria-label="Yozish kuni"></select>
                     </div>
-                    <div class="game-timer-pill"><i class="fa-solid fa-stopwatch text-warning"></i> <span
-                            id="matchTimerText">00:00</span></div>
-                    <div class="game-pairs-pill"><i class="fa-solid fa-link text-success"></i> <span
-                            id="matchPairsLeft">0</span> juft</div>
-                    <button class="btn btn-secondary btn-sm" id="btnRestartMatchGame"><i
-                            class="fa-solid fa-arrow-rotate-right"></i> Yangi</button>
+                    <div class="control-group">
+                        <button type="button" id="writingRestartBtn" class="btn btn-primary btn-sm">Yangilash</button>
+                    </div>
                 </div>
-            </div>
-
-            <div class="match-game-container">
-                <div class="match-grid" id="matchGrid"></div>
-                <div class="match-complete-card hidden" id="matchCompleteCard">
-                    <div class="trophy-icon"><i class="fa-solid fa-trophy text-warning"></i></div>
-                    <h2>Qoyilmaqom!</h2>
-                    <p>Barcha juftliklar <strong id="finalMatchTime">00:00</strong> soniyada topildi!</p>
-                    <button class="btn btn-primary btn-lg" id="btnPlayMatchAgain"><i class="fa-solid fa-play"></i> Yana
-                        o'ynash</button>
-                </div>
+                <div id="writingBody"></div>
             </div>
         </section>
 
-        <!-- ================= VIEW 6: SYNONYM QUIZ ================= -->
-        <section class="view-section" id="synonymquizView">
-            <div class="study-header">
-                <div class="study-info">
-                    <h2><i class="fa-solid fa-equals text-violet"></i> Sinonim Testi</h2>
-                </div>
-                <div class="study-settings">
-                    <div class="study-day-picker-box">
-                        <i class="fa-regular fa-calendar-check text-primary"></i>
-                        <select id="synonymQuizDaySelect" class="study-day-select"></select>
+        <!-- ================= VIEW 6: MATCHING GAME ================= -->
+        <section id="matchingView" class="view-section">
+            <div class="stage-wrap wide">
+                <div class="control-bar">
+                    <div class="seg-group" id="matchModeGroup">
+                        <button type="button" class="seg-btn active" data-mode="uz">EN ↔ UZ</button>
+                        <button type="button" class="seg-btn" data-mode="syn">EN ↔ Sinonim</button>
                     </div>
-                    <button class="btn btn-secondary btn-sm" id="btnRestartSynonymQuiz"><i
-                            class="fa-solid fa-arrow-rotate-right"></i> Qaytadan</button>
-                </div>
-            </div>
-
-            <div class="quiz-container" id="synonymQuizContainer">
-                <div class="quiz-status-bar">
-                    <div class="quiz-counter"><span id="synonymQuizQuestionIndex">1</span> / <span
-                            id="synonymQuizTotalQuestions">10</span></div>
-                    <div class="quiz-score-pill"><i class="fa-solid fa-star text-warning"></i> <span
-                            id="synonymQuizCurrentScore">0</span></div>
-                    <div class="quiz-streak-pill"><i class="fa-solid fa-bolt text-warning"></i> <span
-                            id="synonymQuizCurrentStreak">0</span></div>
-                </div>
-                <div class="quiz-card">
-                    <div class="quiz-question-type">SINONIMI QAYSI?</div>
-                    <div class="quiz-prompt-row">
-                        <div class="synonym-quiz-word-display" id="synonymQuizPromptWord"></div>
-                        <button class="btn-sound-card" id="btnSynonymQuizAudio"><i
-                                class="fa-solid fa-volume-high"></i></button>
-                    </div>
-                    <div class="quiz-options-grid" id="synonymQuizOptionsGrid"></div>
-                    <div class="quiz-feedback-banner hidden" id="synonymQuizFeedbackBanner">
-                        <div class="feedback-icon" id="synonymFeedbackIcon"></div>
-                        <div class="feedback-text" id="synonymFeedbackText"></div>
+                    <div class="control-group">
+                        <select id="matchingDaySelect" class="select-ctrl select-sm" aria-label="O'yin kuni"></select>
+                        <button type="button" id="matchNewBtn" class="btn btn-primary btn-sm">Yangi juftliklar</button>
                     </div>
                 </div>
-                <div class="quiz-next-row">
-                    <button class="btn btn-primary btn-lg hidden" id="btnNextSynonymQuestion">Keyingi savol <kbd
-                            class="kbd-badge">Enter ↵</kbd></button>
-                </div>
-            </div>
-
-            <div class="quiz-results-card hidden" id="synonymQuizResultsCard">
-                <div class="results-header">
-                    <div class="trophy-icon" id="synonymQuizTrophyIcon"><i class="fa-solid fa-trophy text-warning"></i>
-                    </div>
-                    <h2 id="synonymQuizResultTitle">Ajoyib!</h2>
-                    <p id="synonymQuizResultSubtitle"></p>
-                </div>
-                <div class="results-stats-grid">
-                    <div class="res-stat-box">
-                        <div class="res-stat-value text-success" id="synonymQuizCorrectCount">0</div>
-                        <div class="res-stat-label">To'g'ri</div>
-                    </div>
-                    <div class="res-stat-box">
-                        <div class="res-stat-value text-danger" id="synonymQuizWrongCount">0</div>
-                        <div class="res-stat-label">Xato</div>
-                    </div>
-                    <div class="res-stat-box">
-                        <div class="res-stat-value text-primary" id="synonymQuizAccuracyPercent">0%</div>
-                        <div class="res-stat-label">Aniqlik</div>
-                    </div>
-                </div>
-                <div class="results-actions">
-                    <button class="btn btn-primary" id="btnSynonymQuizPlayAgain"><i
-                            class="fa-solid fa-arrow-rotate-right"></i> Yana</button>
-                    <button class="btn btn-secondary" id="btnSynonymQuizGoToVocab">Lug'atga qaytish</button>
-                </div>
+                <div id="matchBody"></div>
             </div>
         </section>
 
         <!-- ================= VIEW 7: STATS ================= -->
-        <section class="view-section" id="statsView">
-            <div class="study-header">
-                <div class="study-info">
-                    <h2><i class="fa-solid fa-chart-pie text-primary"></i> Statistika</h2>
-                </div>
-                <button class="btn btn-outline btn-sm" id="btnResetStats"><i class="fa-solid fa-arrows-rotate"></i>
-                    Yangilash</button>
-            </div>
-
-            <div class="stats-overview-grid">
-                <div class="stats-card stat-card-total">
-                    <div class="stat-card-icon"><i class="fa-solid fa-book"></i></div>
-                    <div><span class="stat-card-title">Jami so'zlar</span>
-                        <h3 class="stat-card-value" id="statsTotalWords">0</h3>
-                    </div>
-                </div>
-                <div class="stats-card stat-card-mastered">
-                    <div class="stat-card-icon"><i class="fa-solid fa-circle-check"></i></div>
-                    <div><span class="stat-card-title">Yodlangan</span>
-                        <h3 class="stat-card-value" id="statsMasteredWords">0</h3>
-                    </div>
-                </div>
-                <div class="stats-card stat-card-learning">
-                    <div class="stat-card-icon"><i class="fa-solid fa-spinner"></i></div>
-                    <div><span class="stat-card-title">O'rganilmoqda</span>
-                        <h3 class="stat-card-value" id="statsLearningWords">0</h3>
-                    </div>
-                </div>
-                <div class="stats-card stat-card-new">
-                    <div class="stat-card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                    <div><span class="stat-card-title">Yangi</span>
-                        <h3 class="stat-card-value" id="statsNewWords">0</h3>
-                    </div>
-                </div>
-            </div>
-
-            <div class="stats-detail-grid">
-                <div class="stats-analytics-card">
-                    <div class="analytics-header">
-                        <div class="analytics-title-group"><i class="fa-solid fa-shield-halved text-success"></i>
-                            <h4>O'zlashtirish</h4>
+        <section id="statsView" class="view-section">
+            <div class="stage-wrap wide">
+                <div class="stats-overview-grid">
+                    <div class="stats-card">
+                        <div class="stat-card-icon blue"><i class="fa-solid fa-book"></i></div>
+                        <div>
+                            <span class="stat-card-title">Jami so'zlar</span>
+                            <h3 class="stat-card-value" id="statsTotalWords">0</h3>
                         </div>
-                        <div class="analytics-rate-badge" id="statsMasteryRateBadge">0%</div>
                     </div>
-                    <div class="stats-segmented-bar">
-                        <div class="seg-fill seg-mastered" id="segMastered" style="width: 0%;"></div>
-                        <div class="seg-fill seg-learning" id="segLearning" style="width: 0%;"></div>
-                        <div class="seg-fill seg-new" id="segNew" style="width: 0%;"></div>
+                    <div class="stats-card">
+                        <div class="stat-card-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                        <div>
+                            <span class="stat-card-title">Yodlangan</span>
+                            <h3 class="stat-card-value" id="statsMasteredWords">0</h3>
+                        </div>
                     </div>
-                    <div class="stats-legend-row">
-                        <div class="legend-item"><span class="legend-dot dot-mastered"></span> Yodlangan: <strong
-                                id="legendMasteredCount">0</strong></div>
-                        <div class="legend-item"><span class="legend-dot dot-learning"></span> O'rganilmoqda: <strong
-                                id="legendLearningCount">0</strong></div>
-                        <div class="legend-item"><span class="legend-dot dot-new"></span> Yangi: <strong
-                                id="legendNewCount">0</strong></div>
+                    <div class="stats-card">
+                        <div class="stat-card-icon amber"><i class="fa-solid fa-bolt"></i></div>
+                        <div>
+                            <span class="stat-card-title">O'rganilmoqda</span>
+                            <h3 class="stat-card-value" id="statsLearningWords">0</h3>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stat-card-icon indigo"><i class="fa-solid fa-star"></i></div>
+                        <div>
+                            <span class="stat-card-title">Sevimlilar</span>
+                            <h3 class="stat-card-value" id="statsFavWords">0</h3>
+                        </div>
                     </div>
                 </div>
 
-                <div class="stats-analytics-card">
-                    <div class="analytics-header">
-                        <div class="analytics-title-group"><i class="fa-solid fa-fire text-warning"></i>
-                            <h4>Kunlik Maqsad</h4>
+                <div class="stats-detail-grid">
+                    <div class="study-card stats-panel">
+                        <div class="panel-head">
+                            <h4>O'zlashtirish ko'rsatkichi</h4>
+                            <span class="metric-pill score" id="statsMasteryRateBadge">0%</span>
                         </div>
-                        <div class="streak-badge-big"><i class="fa-solid fa-fire text-warning"></i> <span
-                                id="statsStreakDays">1</span> kun</div>
+                        <div class="progress-track lg">
+                            <div class="progress-seg-mastered" id="segMastered" style="width:0%"></div>
+                            <div class="progress-seg-learning" id="segLearning" style="width:0%"></div>
+                        </div>
+                        <div class="legend-row">
+                            <span><i class="dot green"></i> Yodlangan: <strong
+                                    id="legendMasteredCount">0</strong></span>
+                            <span><i class="dot amber"></i> O'rganilmoqda: <strong
+                                    id="legendLearningCount">0</strong></span>
+                            <span><i class="dot muted"></i> Yangi: <strong id="legendNewCount">0</strong></span>
+                        </div>
+                        <div class="stats-records-row">
+                            <span class="metric-pill streak">Eng yaxshi seriya: <strong
+                                    id="statsBestStreak">0</strong></span>
+                            <span class="metric-pill">Moslashtirish rekordi: <strong
+                                    id="statsBestMatch">—</strong></span>
+                        </div>
                     </div>
-                    <div class="goal-text-row">
-                        <span>Bugun: <strong id="statsDailyLearnedCount">0</strong> / 5 ta</span>
-                        <span id="statsDailyPercent">0%</span>
-                    </div>
-                    <div class="daily-goal-bar">
-                        <div class="daily-goal-fill" id="statsDailyGoalFill" style="width: 0%;"></div>
-                    </div>
-                    <p class="goal-tip" id="statsGoalTip">Fleshkarta yoki Test orqali takrorlang.</p>
-                    <div class="stats-quick-actions">
-                        <button type="button" class="btn btn-primary btn-sm"
-                            id="btnStatsGoFlashcards">Fleshkarta</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="btnStatsGoQuiz">Test</button>
+
+                    <div class="study-card stats-panel">
+                        <div class="panel-head">
+                            <h4>Kunlik maqsad</h4>
+                            <span class="metric-pill streak"><i class="fa-solid fa-fire"></i> <span
+                                    id="statsStreakDays">1</span> kun</span>
+                        </div>
+                        <div class="mastery-meta">
+                            <span>Bugun mashq qilindi: <strong id="statsDailyLearnedCount">0</strong> / <span
+                                    id="statsDailyGoalTarget">20</span></span>
+                            <span id="statsDailyPercent">0%</span>
+                        </div>
+                        <div class="progress-track lg">
+                            <div class="progress-fill-primary" id="statsDailyGoalFill" style="width:0%"></div>
+                        </div>
+                        <p class="muted-note" id="statsGoalTip">Kartochka, Test yoki Gap to'ldirish bilan kunlik
+                            maqsadga yeting.</p>
+                        <div class="quick-launch-row">
+                            <button type="button" class="btn btn-primary btn-sm"
+                                id="btnStatsGoFlashcards">Kartochkalar</button>
+                            <button type="button" class="btn btn-soft btn-sm" id="btnStatsGoFill">Gap
+                                to'ldirish</button>
+                            <button type="button" class="btn btn-soft btn-sm" id="btnStatsGoQuiz">Test</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -595,252 +421,388 @@
     </main>
 
     <!-- ================= MODALS ================= -->
-    <div class="modal-backdrop hidden" id="wordModal">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3 id="wordModalTitle"><i class="fa-solid fa-plus-circle text-primary"></i> Yangi So'z</h3>
-                <button class="modal-close" id="btnCloseWordModal">&times;</button>
+
+    <!-- AI Image Extraction Review Modal -->
+    <div class="modal-backdrop hidden" id="aiReviewModal" role="dialog" aria-modal="true"
+        aria-labelledby="aiReviewTitle">
+        <div class="modal-box modal-xl">
+            <div class="modal-head">
+                <div>
+                    <h2 class="modal-title" id="aiReviewTitle">Rasmdan ajratilgan so'zlar</h2>
+                    <p class="modal-sub" id="aiReviewSubtitle">Kerakli so'zlarni belgilang yoki tahrirlang</p>
+                </div>
+                <button type="button" class="mini-btn" id="btnCloseAiReview" aria-label="Yopish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
-            <form id="wordForm" class="modal-body">
+            <div class="ai-review-toolbar">
+                <div class="ai-review-thumbs" id="aiReviewThumbs"></div>
+                <div class="ai-review-meta-inputs">
+                    <input type="text" id="aiReviewSectionInput" class="apple-input-sm"
+                        placeholder="Bo'lim nomi (masalan: Matn A)">
+                    <input type="date" id="aiReviewDateInput" class="apple-input-sm">
+                    <button type="button" class="btn btn-soft btn-sm" id="btnAiToggleAll">Barchasini belgilash</button>
+                </div>
+            </div>
+            <div class="modal-scroll ai-review-list" id="aiReviewList"></div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-soft" id="btnCancelAiReview">Bekor qilish</button>
+                <button type="button" class="btn btn-primary" id="btnSaveAiReview">
+                    <i class="fa-solid fa-check"></i>
+                    <span id="btnSaveAiReviewText">Lug'atga qo'shish</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add / Edit Word Modal -->
+    <div class="modal-backdrop hidden" id="wordModal" role="dialog" aria-modal="true" aria-labelledby="wordModalTitle">
+        <div class="modal-box modal-md">
+            <div class="modal-head">
+                <h2 class="modal-title" id="wordModalTitle">Yangi so'z</h2>
+                <button type="button" class="mini-btn" id="btnCloseWordModal" aria-label="Yopish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="wordForm" class="modal-form">
                 <input type="hidden" id="editWordId" value="">
-                <div class="form-group">
-                    <label for="inputWord">Inglizcha so'z <span class="required">*</span></label>
-                    <div class="input-with-button">
-                        <input type="text" id="inputWord" placeholder="Persistence" required>
-                        <button type="button" class="btn btn-icon btn-sm" id="btnPreviewInputAudio"><i
-                                class="fa-solid fa-volume-high"></i></button>
+                <div class="modal-scroll">
+                    <div class="form-group">
+                        <label for="inputWord">Inglizcha so'z *</label>
+                        <div class="input-action-row">
+                            <input type="text" id="inputWord" class="apple-input" placeholder="Spend" required>
+                            <button type="button" class="btn btn-soft btn-sm" id="btnPreviewInputAudio"
+                                title="Tinglash">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                            <button type="button" class="btn btn-ai-soft btn-sm" id="btnModalAiFill"
+                                title="Gemini AI bilan tarjima, sinonim va misol gap yaratish">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>AI</span>
+                            </button>
+                        </div>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label for="inputTranslation">O'zbekcha tarjima <span class="required">*</span></label>
-                    <input type="text" id="inputTranslation" placeholder="Qat'iyat, matonat" required>
-                </div>
-                <div class="form-group">
-                    <label for="inputStudyDate">Kun <span class="required">*</span></label>
-                    <div class="modal-date-picker-row">
-                        <input type="date" id="inputStudyDate" required>
-                        <div class="date-quick-btns">
-                            <button type="button" class="btn btn-outline btn-xs" id="btnDateToday">Bugun</button>
-                            <button type="button" class="btn btn-outline btn-xs" id="btnDateTomorrow">Ertaga</button>
-                            <button type="button" class="btn btn-outline btn-xs" id="btnDateYesterday">Kecha</button>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="inputTranslation">O'zbekcha tarjima *</label>
+                            <input type="text" id="inputTranslation" class="apple-input" placeholder="sarflamoq"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="inputSynonyms">Sinonimlar</label>
+                            <input type="text" id="inputSynonyms" class="apple-input" placeholder="expend, consume">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="inputExample">Misol gap <span class="label-hint">(so'zni {qavs} ichida yozsangiz
+                                ajralib turadi)</span></label>
+                        <input type="text" id="inputExample" class="apple-input"
+                            placeholder="You should {spend} twenty minutes on this task.">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputExampleTrans">Misol gap tarjimasi (o'zbekcha)</label>
+                        <input type="text" id="inputExampleTrans" class="apple-input"
+                            placeholder="Ushbu topshiriqqa yigirma daqiqa sarflashingiz kerak.">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputSection">Bo'lim / Teg</label>
+                        <input type="text" id="inputSection" class="apple-input" placeholder="Masalan: Kirish, IELTS">
+                    </div>
+                    <div class="form-group">
+                        <label for="inputStudyDate">O'qish kuni</label>
+                        <div class="date-row">
+                            <input type="date" id="inputStudyDate" class="apple-input" required>
+                            <button type="button" class="chip" id="btnDateToday">Bugun</button>
+                            <button type="button" class="chip" id="btnDateYesterday">Kecha</button>
                         </div>
                     </div>
                 </div>
-                <details class="extra-details-accordion" id="extraDetailsAccordion">
-                    <summary><i class="fa-solid fa-sliders"></i> Qo'shimcha (ixtiyoriy)</summary>
-                    <div class="extra-details-content">
-                        <div class="form-group"><label for="inputPhonetic">Transkripsiya</label><input type="text"
-                                id="inputPhonetic" placeholder="/pəˈsɪstəns/"></div>
-                        <div class="form-group"><label for="inputSynonyms">Sinonimlar</label><input type="text"
-                                id="inputSynonyms" placeholder="endurance, tenacity"></div>
-                        <div class="form-group"><label for="inputExample">Misol gap</label><input type="text"
-                                id="inputExample" placeholder="Success requires persistence."></div>
-                        <div class="form-group"><label for="inputExampleTrans">Misol tarjimasi</label><input type="text"
-                                id="inputExampleTrans" placeholder="Muvaffaqiyat qat'iyat talab qiladi."></div>
-                    </div>
-                </details>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" id="btnCancelWordModal">Bekor qilish</button>
+                <div class="modal-foot">
+                    <button type="button" class="btn btn-soft" id="btnCancelWordModal">Bekor qilish</button>
                     <button type="submit" class="btn btn-primary" id="btnSaveWord">Saqlash</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div class="modal-backdrop hidden" id="packsModal">
-        <div class="modal-box modal-lg">
-            <div class="modal-header">
-                <h3><i class="fa-solid fa-wand-magic-sparkles text-warning"></i> Tayyor To'plamlar</h3>
-                <button class="modal-close" id="btnClosePacksModal">&times;</button>
+    <!-- Goal, Voice & Gemini Settings Modal -->
+    <div class="modal-backdrop hidden" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+        <div class="modal-box modal-md">
+            <div class="modal-head">
+                <h2 class="modal-title" id="goalModalTitle">Kunlik maqsad va sozlamalar</h2>
+                <button type="button" class="mini-btn" id="goalCloseBtn" aria-label="Yopish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
-            <div class="modal-body">
-                <div class="packs-grid" id="packsGrid"></div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="btnClosePacksModalBtn">Yopish</button>
+            <div class="modal-scroll settings-stack">
+                <div class="settings-block">
+                    <p class="settings-summary" id="goalSummaryText">Bugun 0 ta so'z mashq qilindi.</p>
+                    <div class="filter-pills" id="goalChoices">
+                        <button type="button" class="chip" data-goal="10">10 so'z</button>
+                        <button type="button" class="chip" data-goal="20">20 so'z</button>
+                        <button type="button" class="chip" data-goal="30">30 so'z</button>
+                        <button type="button" class="chip" data-goal="50">50 so'z</button>
+                        <button type="button" class="chip" data-goal="100">100 so'z</button>
+                    </div>
+                </div>
+
+                <div class="settings-block">
+                    <h4>Gemini AI Model va Kalit</h4>
+                    <div class="form-group compact">
+                        <label for="settingGeminiModel">Model (rasm va gap yaratish)</label>
+                        <select id="settingGeminiModel" class="select-ctrl full">
+                            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Eng arzon va tez)</option>
+                            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Tez 3.5)</option>
+                            <option value="gemini-4-hydrogen">gemini-4-hydrogen (Kuchli)</option>
+                        </select>
+                    </div>
+                    <div class="form-group compact">
+                        <label for="settingApiKey">Gemini API Key</label>
+                        <input type="password" id="settingApiKey" class="apple-input" placeholder="AQ....">
+                    </div>
+                </div>
+
+                <div class="settings-block">
+                    <h4>Lug'at vositalari</h4>
+                    <div class="settings-inline-actions">
+                        <button type="button" class="btn btn-soft btn-sm" id="btnOpenAddModal">
+                            <i class="fa-solid fa-plus"></i> Qo'lda qo'shish
+                        </button>
+                        <button type="button" class="btn btn-soft btn-sm" id="btnOpenPacksToolbar">
+                            <i class="fa-solid fa-layer-group"></i> Tayyor to'plamlar
+                        </button>
+                        <button type="button" class="btn btn-soft btn-sm" id="btnOpenBulkModal">
+                            <i class="fa-solid fa-file-import"></i> Ommaviy kiritish
+                        </button>
+                        <button type="button" class="btn btn-soft btn-sm" id="btnExportImportModal">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Zaxira nusxa
+                        </button>
+                    </div>
+                </div>
+
+                <div class="settings-block settings-footer-row">
+                    <span class="muted-note" id="bestStatsText">Eng yaxshi seriya: 0</span>
+                    <div class="control-group">
+                        <button type="button" class="btn btn-rose-soft btn-sm" id="resetProgressBtn">Natijani
+                            tozalash</button>
+                    </div>
+                </div>
+
+                <div id="resetConfirmRow" class="reset-confirm-row hidden">
+                    <span>Barcha mashq natijalari tozalansinmi?</span>
+                    <div class="control-group">
+                        <button type="button" class="btn btn-soft btn-sm" id="resetCancelBtn">Yo'q</button>
+                        <button type="button" class="btn btn-danger-solid btn-sm" id="resetConfirmBtn">Ha,
+                            tozalash</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="modal-backdrop hidden" id="bulkModal">
+    <!-- Starter Packs Modal -->
+    <div class="modal-backdrop hidden" id="packsModal" role="dialog" aria-modal="true">
+        <div class="modal-box modal-xl">
+            <div class="modal-head">
+                <div>
+                    <h2 class="modal-title">Tayyor lug'at to'plamlari</h2>
+                    <p class="modal-sub">Barcha so'zlar sinonim, inglizcha misol gap va o'zbekcha tarjimasi bilan</p>
+                </div>
+                <button type="button" class="mini-btn" id="btnClosePacksModal" aria-label="Yopish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-scroll">
+                <div class="packs-grid" id="packsGrid"></div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-soft" id="btnClosePacksModalBtn">Yopish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Import Modal -->
+    <div class="modal-backdrop hidden" id="bulkModal" role="dialog" aria-modal="true">
         <div class="modal-box modal-lg">
-            <div class="modal-header">
-                <h3><i class="fa-solid fa-file-import text-primary"></i> Ommaviy Kiritish</h3>
-                <button class="modal-close" id="btnCloseBulkModal">&times;</button>
+            <div class="modal-head">
+                <div>
+                    <h2 class="modal-title">Ommaviy so'z kiritish</h2>
+                    <p class="modal-sub">2, 3 yoki 5 ustunli ro'yxatni tashlang (misol gaplar bilan ham ishlaydi)</p>
+                </div>
+                <button type="button" class="mini-btn" id="btnCloseBulkModal" aria-label="Yopish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
-            <div class="modal-body">
-                <div class="gemini-minimal-strip">
-                    <div class="gemini-strip-left"><i
-                            class="fa-solid fa-wand-magic-sparkles text-violet"></i><span>Gemini bilan rasmdan
-                            ajratish</span></div>
-                    <div class="gemini-strip-actions">
-                        <button type="button" class="btn-copy-prompt" id="btnCopyGeminiPrompt"><i
-                                class="fa-regular fa-copy"></i> <span>Prompt</span></button>
-                        <a href="https://gemini.google.com" target="_blank" rel="noopener noreferrer"
-                            class="gemini-link-btn">Gemini</a>
-                    </div>
+            <div class="modal-scroll">
+                <div class="bulk-tip-bar">
+                    <span>Format: <code>so'z | tarjima | sinonim | English {word} sentence | O'zbekcha gap</code></span>
+                    <input type="date" id="bulkStudyDate" class="apple-input-sm">
                 </div>
-                <pre id="geminiPromptText" style="display: none;">Ushbu rasmdagi (matndagi) barcha yangi va muhim inglizcha so'zlarni, ularning o'zbekcha tarjimasi va sinonimlari bilan birga quyidagi formatda chiqarib ber:
-so'z - o'zbekcha tarjimasi - sinonim1, sinonim2</pre>
-                <div class="bulk-input-header">
-                    <label for="bulkTextArea">Ro'yxat (so'z - tarjima - sinonim):</label>
-                    <div class="bulk-date-wrapper"><input type="date" id="bulkStudyDate" class="bulk-date-input-inline"
-                            required></div>
-                </div>
-                <textarea id="bulkTextArea" class="bulk-textarea" rows="7"
-                    placeholder="apple - olma&#10;happy - baxtli - glad, joyful"></textarea>
-                <div class="bulk-preview-info">Topildi: <strong id="bulkParsedCount" class="text-primary">0</strong> ta
+                <textarea id="bulkTextArea" class="bulk-textarea" rows="8"
+                    placeholder="Spend | sarflamoq | expend | You should {spend} twenty minutes on this task. | Ushbu topshiriqqa yigirma daqiqa sarflashingiz kerak.&#10;apple - olma - fruit"></textarea>
+                <div class="bulk-meta-row">
+                    <span>Topildi: <strong id="bulkParsedCount">0</strong> ta so'z</span>
+                    <label class="chip chip-check">
+                        <input type="checkbox" id="bulkAutoAiExamples">
+                        <span>Misol gapsiz so'zlarga AI bilan gap yaratish</span>
+                    </label>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="btnCancelBulkModal">Bekor qilish</button>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-soft" id="btnCancelBulkModal">Bekor qilish</button>
                 <button type="button" class="btn btn-primary" id="btnSaveBulkWords">Saqlash</button>
             </div>
         </div>
     </div>
 
-    <div class="modal-backdrop hidden" id="exportImportModal">
+    <!-- Export / Import Modal -->
+    <div class="modal-backdrop hidden" id="exportImportModal" role="dialog" aria-modal="true">
         <div class="modal-box">
-            <div class="modal-header">
-                <h3><i class="fa-solid fa-arrow-right-arrow-left text-primary"></i> Zaxira Nusxa</h3>
-                <button class="modal-close" id="btnCloseExportImportModal">&times;</button>
+            <div class="modal-head">
+                <h2 class="modal-title">Zaxira nusxa</h2>
+                <button type="button" class="mini-btn" id="btnCloseExportImportModal" aria-label="Yopish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
             </div>
-            <div class="modal-body">
-                <div class="backup-section">
-                    <h4><i class="fa-solid fa-download text-success"></i> Yuklab olish</h4>
-                    <div class="backup-actions">
-                        <button type="button" class="btn btn-primary" id="btnExportJSON">JSON</button>
-                        <button type="button" class="btn btn-outline" id="btnExportCSV">CSV (Excel)</button>
+            <div class="modal-scroll settings-stack">
+                <div class="settings-block">
+                    <h4>Yuklab olish</h4>
+                    <div class="control-group">
+                        <button type="button" class="btn btn-primary btn-sm" id="btnExportJSON">JSON zaxira</button>
+                        <button type="button" class="btn btn-soft btn-sm" id="btnExportCSV">CSV (Excel)</button>
                     </div>
                 </div>
-                <hr class="modal-divider">
-                <div class="backup-section">
-                    <h4><i class="fa-solid fa-upload text-warning"></i> Tiklash</h4>
-                    <input type="file" id="importFileInput" accept=".json" class="file-input">
-                    <button type="button" class="btn btn-secondary" id="btnTriggerFileSelect">JSON tanlash...</button>
+                <div class="settings-block">
+                    <h4>Zaxiradan tiklash</h4>
+                    <input type="file" id="importFileInput" accept=".json" class="sr-only">
+                    <button type="button" class="btn btn-soft btn-sm" id="btnTriggerFileSelect">JSON faylni
+                        tanlash...</button>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Confirm Modal -->
     <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
         <div class="modal-box modal-sm">
-            <div class="modal-header">
-                <h3>Tasdiqlash</h3>
-                <button type="button" class="modal-close" id="btnCloseConfirmModal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p id="confirmMessage"></p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="btnConfirmCancel">Bekor qilish</button>
-                <button type="button" class="btn btn-danger" id="btnConfirmOk">O'chirish</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Compact 3-Slide Minimalist Guide -->
-    <div class="modal-backdrop hidden" id="tutorialModal" role="dialog" aria-modal="true">
-        <div class="modal-box modal-tour-dock">
-            <div class="tour-progress-track">
-                <div class="tour-progress-fill" id="tutorialProgressFill" style="width: 33%;"></div>
-            </div>
-            <header class="tour-main-header">
-                <span class="tour-stage-pill" id="tourStagePill">1 / 3</span>
-                <div class="tour-header-actions">
-                    <button type="button" class="tour-skip-action" id="btnSkipTutorial">O'tkazib yuborish</button>
-                    <button type="button" class="modal-close" id="btnCloseTutorialModal">&times;</button>
-                </div>
-            </header>
-            <div class="tour-main-scroll">
-                <div class="tutorial-slide active" data-step="1">
-                    <h2 class="tut-title">EasyLearn — Minimalist Lug'at</h2>
-                    <p class="tut-desc">Yuqoridagi tezkor qator orqali so'z va tarjimani yozib darhol lug'atga qo'shing.
-                    </p>
-                </div>
-                <div class="tutorial-slide" data-step="2">
-                    <h2 class="tut-title">Oson Mashqlar</h2>
-                    <p class="tut-desc">Fleshkarta, Test, Yozish, Juftlik va Sinonim bo'limlarida so'zlarni
-                        mustahkamlang.</p>
-                </div>
-                <div class="tutorial-slide" data-step="3">
-                    <h2 class="tut-title">Boshlaymiz!</h2>
-                    <p class="tut-desc">Tayyor to'plam yuklashingiz yoki o'zingiz so'z kiritishingiz mumkin:</p>
-                    <div class="tut-choice-cards">
-                        <div class="tut-choice-card recommended" id="tutCardChoiceA1">
-                            <div class="tut-choice-left">
-                                <div class="tut-choice-icon-box"><i class="fa-solid fa-bolt text-primary"></i></div>
-                                <div class="tut-choice-text">
-                                    <h4>A1-A2 Top 30</h4>
-                                    <p>Tayyor asosiy so'zlar</p>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-primary btn-sm" id="btnTutorialLoadA1">Yuklash</button>
-                        </div>
-                        <div class="tut-choice-card" id="tutCardChoiceFresh">
-                            <div class="tut-choice-left">
-                                <div class="tut-choice-icon-box"><i class="fa-solid fa-pen text-secondary"></i></div>
-                                <div class="tut-choice-text">
-                                    <h4>O'zim kiritaman</h4>
-                                    <p>Bo'sh sahifadan boshlash</p>
-                                </div>
-                            </div>
-                            <button type="button" class="btn btn-outline btn-sm"
-                                id="btnTutorialStartFresh">Boshlash</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <footer class="tour-dock-footer">
-                <button type="button" class="btn btn-secondary btn-sm" id="btnTutorialPrev" disabled>Oldingisi</button>
-                <div class="tutorial-dots" id="tutorialDots">
-                    <button type="button" class="tutorial-dot active" data-index="0"></button>
-                    <button type="button" class="tutorial-dot" data-index="1"></button>
-                    <button type="button" class="tutorial-dot" data-index="2"></button>
-                </div>
-                <button type="button" class="btn btn-primary btn-sm" id="btnTutorialNext">
-                    <span id="btnTutorialNextText">Keyingisi</span> <i class="fa-solid fa-chevron-right"
-                        id="btnTutorialNextIcon"></i>
+            <div class="modal-head">
+                <h2 class="modal-title">Tasdiqlash</h2>
+                <button type="button" class="mini-btn" id="btnCloseConfirmModal" aria-label="Yopish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
                 </button>
-            </footer>
+            </div>
+            <p class="confirm-msg" id="confirmMessage"></p>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-soft btn-sm" id="btnConfirmCancel">Bekor qilish</button>
+                <button type="button" class="btn btn-danger-solid btn-sm" id="btnConfirmOk">O'chirish</button>
+            </div>
         </div>
     </div>
 
-    <button class="fab-btn" id="fabAddWord" aria-label="Qo'shish"><i class="fa-solid fa-plus"></i></button>
+    <!-- Mobile "More" Frosted Bottom Sheet -->
+    <div class="modal-backdrop hidden" id="mobileMoreModal" role="dialog" aria-modal="true"
+        aria-labelledby="mobileMoreTitle">
+        <div class="modal-box modal-sm mobile-more-box">
+            <div class="modal-head">
+                <h2 class="modal-title" id="mobileMoreTitle">Boshqa bo'limlar</h2>
+                <button type="button" class="mini-btn" id="btnCloseMobileMore" aria-label="Yopish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M18 6 6 18" />
+                        <path d="m6 6 12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="more-sheet-grid">
+                <button type="button" class="more-tile" data-more-view="writing">
+                    <span class="more-tile-ico sky"><i class="fa-solid fa-keyboard"></i></span>
+                    <span class="more-tile-txt">Yozish mashqi</span>
+                </button>
+                <button type="button" class="more-tile" data-more-view="stats">
+                    <span class="more-tile-ico teal"><i class="fa-solid fa-chart-line"></i></span>
+                    <span class="more-tile-txt">Statistika</span>
+                </button>
+                <button type="button" class="more-tile" data-more-act="add">
+                    <span class="more-tile-ico blue"><i class="fa-solid fa-plus"></i></span>
+                    <span class="more-tile-txt">Qo'lda so'z qo'shish</span>
+                </button>
+                <button type="button" class="more-tile" data-more-act="packs">
+                    <span class="more-tile-ico amber"><i class="fa-solid fa-layer-group"></i></span>
+                    <span class="more-tile-txt">Tayyor to'plamlar</span>
+                </button>
+                <button type="button" class="more-tile" data-more-act="bulk">
+                    <span class="more-tile-ico green"><i class="fa-solid fa-file-import"></i></span>
+                    <span class="more-tile-txt">Ommaviy kiritish</span>
+                </button>
+                <button type="button" class="more-tile" data-more-act="backup">
+                    <span class="more-tile-ico sky"><i class="fa-solid fa-cloud-arrow-down"></i></span>
+                    <span class="more-tile-txt">Zaxira nusxa</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
-    <nav class="bottom-nav" id="bottomNav">
-        <button class="bottom-nav-item active" data-view="vocabulary">
-            <div class="bottom-nav-icon-wrap"><i class="fa-solid fa-list-ul"></i><span class="bottom-nav-badge"
-                    id="bottomNavVocabBadge">0</span></div><span class="bottom-nav-label">Lug'at</span>
+    <!-- Mobile Frosted Bottom Dock -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Mobil menyu">
+        <button type="button" class="bottom-nav-item active" data-view="vocabulary">
+            <span class="bnav-ico"><i class="fa-solid fa-book-open"></i></span>
+            <span>Lug'at</span>
         </button>
-        <button class="bottom-nav-item" data-view="flashcards">
-            <div class="bottom-nav-icon-wrap"><i class="fa-solid fa-clone"></i></div><span
-                class="bottom-nav-label">Karta</span>
+        <button type="button" class="bottom-nav-item" data-view="flashcards">
+            <span class="bnav-ico"><i class="fa-solid fa-clone"></i></span>
+            <span>Karta</span>
         </button>
-        <button class="bottom-nav-item" data-view="quiz">
-            <div class="bottom-nav-icon-wrap"><i class="fa-solid fa-circle-question"></i></div><span
-                class="bottom-nav-label">Test</span>
+        <button type="button" class="bottom-nav-item" data-view="quiz">
+            <span class="bnav-ico"><i class="fa-solid fa-circle-question"></i></span>
+            <span>Test</span>
         </button>
-        <button class="bottom-nav-item" data-view="writing">
-            <div class="bottom-nav-icon-wrap"><i class="fa-solid fa-keyboard"></i></div><span
-                class="bottom-nav-label">Yozish</span>
+        <button type="button" class="bottom-nav-item" data-view="fill">
+            <span class="bnav-ico"><i class="fa-solid fa-pen-nib"></i></span>
+            <span>Gap</span>
         </button>
-        <button class="bottom-nav-item" data-view="matching">
-            <div class="bottom-nav-icon-wrap"><i class="fa-solid fa-puzzle-piece"></i></div><span
-                class="bottom-nav-label">Juftlik</span>
+        <button type="button" class="bottom-nav-item" data-view="matching">
+            <span class="bnav-ico"><i class="fa-solid fa-puzzle-piece"></i></span>
+            <span>Juftlik</span>
         </button>
-        <button class="bottom-nav-item" data-view="synonymquiz">
-            <div class="bottom-nav-icon-wrap"><i class="fa-solid fa-equals"></i></div><span
-                class="bottom-nav-label">Sinonim</span>
-        </button>
-        <button class="bottom-nav-item" data-view="stats">
-            <div class="bottom-nav-icon-wrap"><i class="fa-solid fa-chart-pie"></i></div><span
-                class="bottom-nav-label">Stat</span>
+        <button type="button" class="bottom-nav-item" id="btnMobileMore" data-view="more">
+            <span class="bnav-ico"><i class="fa-solid fa-ellipsis"></i></span>
+            <span>Yana</span>
         </button>
     </nav>
 
-    <div class="toast-container" id="toastContainer"></div>
-    <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+    <!-- Dynamic-Island Inspired Toast -->
+    <div class="toast-dock" id="toastContainer" role="status" aria-live="polite"></div>
+
+    <script src="packs.js"></script>
+    <script src="gemini.js"></script>
     <script src="app.js"></script>
 </body>
 
