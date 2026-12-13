@@ -1014,10 +1014,15 @@
                 this.saveSettings();
                 this.showToast(`Model tanlandi: ${this.settings.geminiModel}`);
             });
-            document.getElementById('settingApiKey').addEventListener('change', (e) => {
+            const settingApiKeyEl = document.getElementById('settingApiKey');
+            settingApiKeyEl.addEventListener('input', (e) => {
                 this.settings.geminiApiKey = e.target.value.trim();
                 this.saveSettings();
-                this.showToast('API kalit saqlandi.');
+            });
+            settingApiKeyEl.addEventListener('change', (e) => {
+                this.settings.geminiApiKey = e.target.value.trim();
+                this.saveSettings();
+                this.showToast(this.settings.geminiApiKey ? 'API kalit saqlandi.' : 'API kalit tozalandi.');
             });
             document.getElementById('resetProgressBtn').addEventListener('click', () => {
                 document.getElementById('resetConfirmRow').classList.remove('hidden');
@@ -1255,10 +1260,24 @@
             } catch (err) {
                 this.setUploadLoading(false);
                 previews.forEach(u => URL.revokeObjectURL(u));
-                if (err && err.name === 'AbortError') return;
-                this.showToast(`AI xatosi: ${err.message || "Tahlil qilib bo'lmadi"}`);
+                this.handleAiError(err);
             } finally {
                 this.aiAbortController = null;
+            }
+        }
+
+        handleAiError(err) {
+            if (err && err.name === 'AbortError') return;
+            this.showToast(`AI xatosi: ${(err && err.message) || "Tahlil qilib bo'lmadi"}`);
+            if (err && err.code === 'AUTH_ERROR') {
+                this.openGoalModal();
+                setTimeout(() => {
+                    const inp = document.getElementById('settingApiKey');
+                    if (inp) {
+                        inp.focus();
+                        inp.select();
+                    }
+                }, 80);
             }
         }
 
@@ -1344,7 +1363,7 @@
                 this.audio.sfx('ai');
                 this.showToast('AI maydonlarni to\'ldirdi!');
             } catch (err) {
-                this.showToast(`AI xatosi: ${err.message}`);
+                this.handleAiError(err);
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = orig;
@@ -1368,7 +1387,7 @@
             } catch (err) {
                 btnEl.disabled = false;
                 btnEl.innerHTML = orig;
-                this.showToast(`AI xatosi: ${err.message}`);
+                this.handleAiError(err);
             }
         }
 
@@ -1403,7 +1422,7 @@
                 this.audio.sfx('ai');
                 this.showToast(`${updated} ta so'zga misol gap yaratildi!`);
             } catch (err) {
-                this.showToast(`AI xatosi: ${err.message}`);
+                this.handleAiError(err);
             } finally {
                 btn.disabled = false;
                 this.batchFillLabel.textContent = orig;

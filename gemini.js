@@ -4,7 +4,7 @@
 (function (global) {
     'use strict';
 
-    const DEFAULT_API_KEY = 'AQ.Ab8RN6IYM1S9mJ8kYfXbhvmkg6MY0m2VkaKg9FuoyrDe5rsjcQ';
+    const DEFAULT_API_KEY = '';
     const DEFAULT_TEXT_MODEL = 'gemini-3.1-flash-lite';
     const INTERACTIONS_V1 = 'https://generativelanguage.googleapis.com/v1/interactions';
 
@@ -58,7 +58,9 @@
         async callInteractions(payload, signal) {
             const apiKey = this.getApiKey();
             if (!apiKey) {
-                throw new Error("Gemini API kaliti kiritilmagan. Sozlamalardan API kalitini kiriting.");
+                const err = new Error("Gemini API kaliti kiritilmagan. Sozlamalardan API kalitini kiriting.");
+                err.code = 'AUTH_ERROR';
+                throw err;
             }
             const res = await fetch(INTERACTIONS_V1, {
                 method: 'POST',
@@ -71,8 +73,14 @@
             });
             const data = await res.json().catch(() => null);
             if (!res.ok) {
-                const msg = (data && data.error && data.error.message) || `Gemini xatosi (${res.status})`;
-                throw new Error(msg);
+                const errObj = Array.isArray(data) ? (data[0] && data[0].error) : (data && data.error);
+                const rawMsg = (errObj && errObj.message) || '';
+                if (res.status === 401 || (res.status === 403 && /api key/i.test(rawMsg))) {
+                    const err = new Error("Gemini API kaliti yaroqsiz yoki bekor qilingan (401). Sozlamalardan yangi API kalit kiriting.");
+                    err.code = 'AUTH_ERROR';
+                    throw err;
+                }
+                throw new Error(rawMsg || `Gemini xatosi (${res.status})`);
             }
             return data;
         }
