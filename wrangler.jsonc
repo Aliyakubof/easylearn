@@ -2,11 +2,25 @@
   "name": "easylearn",
   "main": "worker.js",
   "compatibility_date": "2026-01-01",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/*"
     ]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "easylearn-db",
+      "database_id": "dbb98e58-0e5e-4adc-9709-9f8ab7a836dc",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

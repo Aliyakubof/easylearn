@@ -4,9 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-    <title>EasyLearn — Interaktiv Lug'at, Kartochkalar va AI Mashqlar</title>
-    <meta name="description"
-        content="So'z va misol gaplarni rasm orqali AI yordamida qo'shing, Apple uslubidagi kartochkalar va interaktiv mashqlar bilan oson yodlang.">
+    <title>EasyLearn</title>
     <meta name="theme-color" content="#f4f8fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -93,10 +91,28 @@
                     </svg>
                     <span>Statistika</span>
                 </button>
+                <button type="button" class="nav-tab" data-view="competition" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                        <path d="M4 22h16" />
+                        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+                    </svg>
+                    <span>Musobaqa</span>
+                </button>
             </nav>
 
             <div class="header-actions">
-                <button type="button" class="icon-pill" id="rateBtn" title="Talaffuz tezligi (0.7x / 0.9x / 1x)">0.9x</button>
+                <button type="button" class="icon-pill rank-pill" id="rankPillBtn" title="Musobaqa va kunlik reyting">
+                    <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+                    <span id="rankPillText">Reyting</span>
+                    <span id="rankXpFloat" class="rank-xp-float" aria-hidden="true"></span>
+                </button>
+                <button type="button" class="icon-pill" id="rateBtn"
+                    title="Talaffuz tezligi (0.7x / 0.9x / 1x)">0.9x</button>
                 <button type="button" class="icon-pill icon-only" id="muteBtn" title="Ovoz effektlari"
                     aria-label="Ovoz effektlari"></button>
                 <button type="button" class="icon-pill" id="goalBtn" title="Kunlik maqsad va sozlamalar">
@@ -425,6 +441,24 @@
                 </div>
             </div>
         </section>
+
+        <!-- ================= VIEW 8: COMPETITION (LEADERBOARD + DAILY CHALLENGE) ================= -->
+        <section id="competitionView" class="view-section">
+            <div class="stage-wrap comp-stage">
+                <div id="compProfileStrip"></div>
+                <div class="comp-head-bar">
+                    <div class="seg-group" id="compTabGroup" role="tablist" aria-label="Musobaqa bo'limlari">
+                        <button type="button" class="seg-btn active" data-comp-tab="leaderboard" role="tab">
+                            <i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Reyting
+                        </button>
+                        <button type="button" class="seg-btn" data-comp-tab="challenge" role="tab">
+                            <i class="fa-solid fa-bolt" aria-hidden="true"></i> Kunlik Challenge
+                        </button>
+                    </div>
+                </div>
+                <div id="compBody" class="comp-body"></div>
+            </div>
+        </section>
     </main>
 
     <!-- ================= MODALS ================= -->
@@ -555,6 +589,20 @@
             </div>
             <div class="modal-scroll settings-stack">
                 <div class="settings-block">
+                    <h4>Profil (Musobaqa)</h4>
+                    <form id="settingsProfileForm" class="profile-settings-form">
+                        <div class="profile-settings-row">
+                            <span id="settingsAvatarPreview" class="comp-avatar av-blue md" aria-hidden="true">?</span>
+                            <input type="text" id="settingProfileName" class="apple-input" placeholder="Ismingiz (2–24 belgi)"
+                                maxlength="24" autocomplete="nickname">
+                            <button type="submit" class="btn btn-primary btn-sm" id="btnSaveSettingsProfile">Saqlash</button>
+                        </div>
+                        <div class="av-swatch-row" id="settingsColorPicker" aria-label="Avatar rangi"></div>
+                        <p class="muted-note" id="settingsProfileStatus"></p>
+                    </form>
+                </div>
+
+                <div class="settings-block">
                     <p class="settings-summary" id="goalSummaryText">Bugun 0 ta so'z mashq qilindi.</p>
                     <div class="filter-pills" id="goalChoices">
                         <button type="button" class="chip" data-goal="10">10 so'z</button>
@@ -603,7 +651,8 @@
                     </div>
                     <div class="form-group compact">
                         <label for="settingApiKey">Shaxsiy Gemini API Key (ixtiyoriy)</label>
-                        <input type="password" id="settingApiKey" class="apple-input" placeholder="Bo'sh qoldiring — server orqali avtomatik ishlaydi">
+                        <input type="password" id="settingApiKey" class="apple-input"
+                            placeholder="Bo'sh qoldiring — server orqali avtomatik ishlaydi">
                     </div>
                 </div>
 
@@ -760,6 +809,37 @@
         </div>
     </div>
 
+    <!-- Post-Update Welcome / Name Modal -->
+    <div class="modal-backdrop hidden" id="profileWelcomeModal" role="dialog" aria-modal="true"
+        aria-labelledby="profileWelcomeTitle">
+        <div class="modal-box modal-sm welcome-profile-box">
+            <div class="welcome-profile-head">
+                <div class="welcome-trophy-badge" aria-hidden="true">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="modal-title" id="profileWelcomeTitle">EasyLearn Musobaqasi</h2>
+                <p class="modal-sub">Ismingizni kiriting — kunlik mashqlar va Challenge orqali reytingda qatnashing. Mavjud so'zlaringiz saqlanib qoladi.</p>
+            </div>
+            <form id="profileWelcomeForm" class="welcome-profile-form">
+                <div class="welcome-avatar-wrap">
+                    <span id="welcomeAvatarPreview" class="comp-avatar av-blue lg" aria-hidden="true">?</span>
+                </div>
+                <div class="form-group compact">
+                    <label for="welcomeNameInput">Ismingiz</label>
+                    <input type="text" id="welcomeNameInput" class="apple-input" placeholder="Masalan: Jasur"
+                        maxlength="24" autocomplete="nickname" required>
+                    <p class="welcome-error" id="welcomeNameError" role="alert"></p>
+                </div>
+                <div class="form-group compact">
+                    <label>Avatar rangi</label>
+                    <div class="av-swatch-row centered" id="welcomeColorPicker" aria-label="Avatar rangi"></div>
+                </div>
+                <button type="submit" class="btn btn-primary welcome-submit-btn" id="btnSaveWelcomeProfile">Boshlash</button>
+                <button type="button" class="welcome-skip-btn" id="btnSkipWelcomeProfile">Hozir emas</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Mobile "More" Frosted Bottom Sheet -->
     <div class="modal-backdrop hidden" id="mobileMoreModal" role="dialog" aria-modal="true"
         aria-labelledby="mobileMoreTitle">
@@ -775,6 +855,10 @@
                 </button>
             </div>
             <div class="more-sheet-grid">
+                <button type="button" class="more-tile" data-more-view="competition">
+                    <span class="more-tile-ico amber"><i class="fa-solid fa-trophy"></i></span>
+                    <span class="more-tile-txt">Musobaqa</span>
+                </button>
                 <button type="button" class="more-tile" data-more-view="writing">
                     <span class="more-tile-ico sky"><i class="fa-solid fa-keyboard"></i></span>
                     <span class="more-tile-txt">Yozish mashqi</span>
@@ -836,6 +920,7 @@
 
     <script src="packs.js"></script>
     <script src="gemini.js"></script>
+    <script src="competition.js"></script>
     <script src="app.js"></script>
 </body>
 

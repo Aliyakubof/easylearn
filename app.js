@@ -151,6 +151,13 @@
             this.applyHeaderControls();
             this.populateAllDateSelectors();
             this.renderVocabulary();
+
+            if (window.EasyLearnCompetition && window.EasyLearnCompetition.CompetitionManager) {
+                this.competition = new window.EasyLearnCompetition.CompetitionManager(this);
+                this.competition.start();
+            } else {
+                this.competition = null;
+            }
         }
 
         // =====================================================================
@@ -321,6 +328,14 @@
             }
             try { localStorage.setItem(STREAK_KEY, JSON.stringify(streakData)); } catch (e) { }
             this.updateGlobalStats();
+        }
+
+        maybeAwardGoalXp() {
+            if (!this.competition) return;
+            const goal = Number(this.settings.dailyGoal || 20);
+            if (goal > 0 && this.settings.dailyDone.length >= goal) {
+                this.competition.recordExercise('goal', null, { immediate: true });
+            }
         }
 
         // =====================================================================
@@ -1147,6 +1162,9 @@
         // =====================================================================
         switchView(view) {
             if (view !== 'matching') this.stopMatchTimer();
+            if (this.currentView === 'competition' && view !== 'competition' && this.competition) {
+                this.competition.leaveView();
+            }
             this.audio.stopSpeech();
 
             this.currentView = view;
@@ -1156,7 +1174,7 @@
                 btn.setAttribute('aria-selected', on ? 'true' : 'false');
             });
             this.bottomNavItems.forEach(item => {
-                const isMoreActive = item.dataset.view === 'more' && (view === 'writing' || view === 'stats');
+                const isMoreActive = item.dataset.view === 'more' && (view === 'writing' || view === 'stats' || view === 'competition');
                 item.classList.toggle('active', item.dataset.view === view || isMoreActive);
             });
             this.viewSections.forEach(sec => {
@@ -1170,6 +1188,7 @@
             else if (view === 'writing') this.initWriting();
             else if (view === 'matching') this.initMatch();
             else if (view === 'stats') this.renderStatsView();
+            else if (view === 'competition' && this.competition) this.competition.openView();
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -2147,6 +2166,7 @@
             const w = q.wordObj;
             this.recordPractice(w);
 
+            const isLastQuiz = this.quizState.idx === this.quizState.items.length - 1;
             if (optIdx === q.answerIdx) {
                 this.quizState.score++;
                 this.quizState.streak++;
@@ -2156,11 +2176,16 @@
                     this.saveSettings();
                 }
                 if (w.mastery === 0) w.mastery = 1;
+                if (this.competition) {
+                    this.competition.recordExercise('quiz', w.id || w.word, { immediate: isLastQuiz });
+                    this.maybeAwardGoalXp();
+                }
                 this.audio.sfx('correct');
                 this.haptic(12);
             } else {
                 this.quizState.streak = 0;
                 this.quizState.misses.push(w);
+                if (isLastQuiz && this.competition) this.competition.flushQueue(false);
                 w.mastery = 1;
                 this.audio.sfx('wrong');
                 this.haptic([18, 35, 18]);
@@ -2364,14 +2389,20 @@
             this.fillState.userVal = val;
             this.recordPractice(item.wordObj);
 
+            const isLastFill = this.fillState.idx === this.fillState.items.length - 1;
             if (ok) {
                 this.fillState.score++;
                 if (item.wordObj.mastery === 0) item.wordObj.mastery = 1;
+                if (this.competition) {
+                    this.competition.recordExercise('fill', item.wordObj.id || item.wordObj.word, { immediate: isLastFill });
+                    this.maybeAwardGoalXp();
+                }
                 this.audio.sfx('correct');
                 this.haptic(12);
             } else {
                 this.fillState.misses.push(item.wordObj);
                 item.wordObj.mastery = 1;
+                if (isLastFill && this.competition) this.competition.flushQueue(false);
                 this.audio.sfx('wrong');
                 this.haptic([18, 35, 18]);
             }
@@ -2486,6 +2517,11 @@
                 this.writingState.correct = true;
                 w.mastery = 2;
                 this.recordPractice(w);
+                if (this.competition) {
+                    const isLastW = this.writingState.idx === this.writingState.items.length - 1;
+                    this.competition.recordExercise('writing', w.id || w.word, { immediate: isLastW });
+                    this.maybeAwardGoalXp();
+                }
                 this.saveWords();
                 this.audio.sfx('correct');
                 if (this.writingState.idx === this.writingState.items.length - 1) this.fireConfetti();
@@ -2634,6 +2670,14 @@
                             this.settings.bestMatchSec = this.matchState.seconds;
                             this.saveSettings();
                         }
+                        if (this.competition) {
+                            this.competition.recordExercise('match', null, {
+                                wordIds: this.matchState.left.map(x => x.id || x.word),
+                                wordsCount: this.matchState.left.length,
+                                immediate: true
+                            });
+                            this.maybeAwardGoalXp();
+                        }
                         this.audio.sfx('win');
                         this.haptic([14, 30, 18]);
                         this.fireConfetti();
@@ -2746,6 +2790,7 @@
                 c.classList.toggle('active', Number(c.dataset.goal) === this.settings.dailyGoal);
             });
             this.populateVoiceSettings();
+            if (this.competition) this.competition.syncSettingsBlock();
             document.getElementById('settingGeminiModel').value = this.settings.geminiModel || window.EasyLearnAI.DEFAULT_TEXT_MODEL;
             document.getElementById('settingApiKey').value = this.settings.geminiApiKey || '';
             document.getElementById('resetConfirmRow').classList.add('hidden');
@@ -2981,6 +3026,9 @@
 
         handleKeydown(e) {
             if (e.key === 'Escape') {
+                if (this.competition && this.competition.isWelcomeOpen()) {
+                    this.competition.dismissWelcomeModal();
+                }
                 [this.aiReviewModal, this.wordModal, this.goalModal, this.packsModal, this.bulkModal, this.exportImportModal, this.confirmModal, this.mobileMoreModal]
                     .forEach(m => m && m.classList.add('hidden'));
                 return;
@@ -3010,6 +3058,8 @@
                 } else if (this.fillState.answered && e.key === 'Enter') {
                     this.nextFill();
                 }
+            } else if (this.currentView === 'competition' && this.competition) {
+                this.competition.handleKeydown(e);
             }
         }
 
