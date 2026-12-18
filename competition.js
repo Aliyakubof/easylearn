@@ -251,6 +251,7 @@
         cacheDOM() {
             this.rankPillBtn = document.getElementById('rankPillBtn');
             this.rankPillText = document.getElementById('rankPillText');
+            this.homeCompBanner = document.getElementById('homeCompBanner');
             this.compProfileStrip = document.getElementById('compProfileStrip');
             this.compTabGroup = document.getElementById('compTabGroup');
             this.compBody = document.getElementById('compBody');
@@ -277,6 +278,27 @@
                 this.rankPillBtn.addEventListener('click', () => {
                     this.app.haptic(8);
                     this.app.switchView('competition');
+                });
+            }
+
+            if (this.homeCompBanner) {
+                this.homeCompBanner.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-home-comp]');
+                    if (!btn) return;
+                    this.app.haptic(8);
+                    const act = btn.dataset.homeComp;
+                    if (act === 'join') {
+                        this.openWelcomeModal(() => {
+                            this.activeTab = 'leaderboard';
+                            this.app.switchView('competition');
+                        });
+                    } else if (act === 'challenge') {
+                        this.activeTab = 'challenge';
+                        this.app.switchView('competition');
+                    } else if (act === 'leaderboard') {
+                        this.activeTab = 'leaderboard';
+                        this.app.switchView('competition');
+                    }
                 });
             }
 
@@ -682,6 +704,7 @@
 
             const earned = MODE_XP[mode];
             this.pulseRankPill(`+${earned} XP`);
+            this.renderHomeBanner();
             this.scheduleFlush(options.immediate ? 450 : 4500);
             return { queued: true, xp: earned };
         }
@@ -774,6 +797,83 @@
                 this.rankPillBtn.classList.remove('has-rank');
                 this.rankPillBtn.title = 'Musobaqa va kunlik reyting';
             }
+            this.renderHomeBanner();
+        }
+
+        renderHomeBanner() {
+            if (!this.homeCompBanner) return;
+            const pendingXp = this.queue.events.reduce((s, e) => s + e.count * (MODE_XP[e.mode] || 0), 0);
+            const displayXp = this.summary.dayXp + pendingXp;
+
+            if (!this.profile.name) {
+                this.homeCompBanner.className = 'home-comp-banner is-guest';
+                this.homeCompBanner.innerHTML = `
+                    <div class="hcb-main">
+                        <span class="hcb-ico" aria-hidden="true"><i class="fa-solid fa-trophy"></i></span>
+                        <div class="hcb-copy">
+                            <strong>Kunlik musobaqa</strong>
+                            <span>Mashqlar va 10 savollik Challenge bilan reytingda o'rningizni ko'ring</span>
+                        </div>
+                    </div>
+                    <div class="hcb-actions">
+                        <button type="button" class="hcb-link" data-home-comp="leaderboard">Reyting</button>
+                        <button type="button" class="hcb-cta" data-home-comp="join">Qo'shilish</button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (this.summary.challengeDone) {
+                const title = this.summary.dayRank
+                    ? `Bugungi o'rningiz: #${this.summary.dayRank}`
+                    : `Bugun: ${displayXp} XP`;
+                const sub = this.summary.dayRank
+                    ? `${displayXp} XP · Kunlik Challenge yakunlandi`
+                    : 'Kunlik Challenge yakunlandi · Mashqlar bilan XP oshiring';
+                this.homeCompBanner.className = 'home-comp-banner is-done';
+                this.homeCompBanner.innerHTML = `
+                    <div class="hcb-main">
+                        <span class="hcb-ico done" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+                        <div class="hcb-copy">
+                            <strong>${esc(title)}</strong>
+                            <span>${esc(sub)}</span>
+                        </div>
+                    </div>
+                    <div class="hcb-actions single">
+                        <button type="button" class="hcb-link" data-home-comp="leaderboard">Reytingni ko'rish <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                    </div>
+                `;
+                return;
+            }
+
+            const parts = [];
+            if (this.profile.pendingSync) {
+                parts.push('Oflayn saqlandi');
+            } else if (displayXp > 0) {
+                parts.push(`Bugun: ${displayXp} XP`);
+                if (this.summary.dayRank) parts.push(`O'rin: #${this.summary.dayRank}`);
+            } else {
+                parts.push("Bugun hali ball yo'q");
+            }
+            parts.push('10 ta umumiy savol');
+
+            this.homeCompBanner.className = 'home-comp-banner is-ready';
+            this.homeCompBanner.innerHTML = `
+                <div class="hcb-main">
+                    <span class="hcb-ico" aria-hidden="true">
+                        <i class="fa-solid fa-trophy"></i>
+                        <i class="hcb-dot"></i>
+                    </span>
+                    <div class="hcb-copy">
+                        <strong>Kunlik Challenge tayyor</strong>
+                        <span>${esc(parts.join(' · '))}</span>
+                    </div>
+                </div>
+                <div class="hcb-actions">
+                    <button type="button" class="hcb-link" data-home-comp="leaderboard">Reyting</button>
+                    <button type="button" class="hcb-cta" data-home-comp="challenge">Boshlash</button>
+                </div>
+            `;
         }
 
         pulseRankPill(label) {
@@ -1060,6 +1160,7 @@
                     } else if (res.data.attempt && res.data.attempt.status === 'completed') {
                         this.summary.challengeDone = true;
                         this.clearChallengeDraft();
+                        this.renderHomeBanner();
                     }
                 } else {
                     this.challengeError = (res.data && res.data.error && res.data.error.message) || "Challenge yuklab bo'lmadi.";
@@ -1165,6 +1266,7 @@
                     this.challengeData.totalParticipants = res.data.totalParticipants;
                     this.summary.challengeDone = true;
                     this.challengeShowReview = false;
+                    this.renderHomeBanner();
                     this.app.audio.sfx('win');
                     this.app.fireConfetti();
                     this.refreshProfileSummary();
